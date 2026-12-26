@@ -217,6 +217,31 @@ test("only ID-bearing milestones can open a secure edit proposal", async () => {
   expect(within(dialog).getByText("Alice, Bob")).toBeInTheDocument();
 });
 
+test("adds one person at a time and dismisses the picker before the dialog", async () => {
+  const { findByText, getByLabelText, getByRole } = renderApp();
+  await findByText("Group trip");
+  fireEvent.click(getByLabelText("Add a milestone"));
+  const dialog = within(getByRole("dialog"));
+  const input = dialog.getByRole("combobox");
+  const search = value => fireEvent.change(input, { target: { value } });
+
+  search(" alice ");
+  expect(dialog.queryByText(/Add “/)).toBeNull();
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(dialog.getByLabelText("Remove Alice")).toBeInTheDocument();
+  search("Dana, Charlie");
+  expect(dialog.queryByText(/Add “/)).toBeNull();
+  search("Dana");
+  fireEvent.keyDown(input, { key: "Enter" });
+  search("dana");
+  expect(dialog.queryByText(/Add “/)).toBeNull();
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(input).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(dialog.getByLabelText("Remove Dana"));
+  expect(dialog.queryByLabelText("Remove Dana")).toBeNull();
+  expect(dialog.getByLabelText("Remove Alice")).toBeInTheDocument();
+});
+
 test("sends an exact milestone payload and inserts the returned public event", async () => {
   const acceptedEvent = {
     event_id: "event-new-1",
@@ -246,10 +271,12 @@ test("sends an exact milestone payload and inserts the returned public event", a
   fireEvent.change(within(dialog).getByLabelText("What happened?"), {
     target: { value: "Dana joined the picnic" },
   });
-  fireEvent.click(within(dialog).getByLabelText("Alice"));
-  fireEvent.change(within(dialog).getByLabelText("Anyone else?"), {
+  fireEvent.click(within(dialog).getByRole("combobox"));
+  fireEvent.click(within(dialog).getByText("Alice"));
+  fireEvent.change(within(dialog).getByRole("combobox"), {
     target: { value: "Dana" },
   });
+  fireEvent.click(within(dialog).getByText("Add “Dana”"));
   fireEvent.change(within(dialog).getByLabelText("Your name"), {
     target: { value: "  Test Contributor  " },
   });
@@ -326,7 +353,8 @@ test("keeps a request ID for an unchanged retry and replaces it after edits", as
   });
   const description = within(dialog).getByLabelText("What happened?");
   fireEvent.change(description, { target: { value: "First description" } });
-  fireEvent.click(within(dialog).getByLabelText("Alice"));
+  fireEvent.click(within(dialog).getByRole("combobox"));
+  fireEvent.click(within(dialog).getByText("Alice"));
 
   fireEvent.click(within(dialog).getByText("Submit milestone"));
   await wait(() => expect(api.submitMilestone).toHaveBeenCalledTimes(1));
@@ -410,7 +438,8 @@ test("shows the approved message for a duplicate milestone", async () => {
   fireEvent.change(within(dialog).getByLabelText("What happened?"), {
     target: { value: "A milestone already sent" },
   });
-  fireEvent.click(within(dialog).getByLabelText("Alice"));
+  fireEvent.click(within(dialog).getByRole("combobox"));
+  fireEvent.click(within(dialog).getByText("Alice"));
   fireEvent.click(within(dialog).getByText("Submit milestone"));
 
   expect(
