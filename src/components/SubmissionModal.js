@@ -38,7 +38,7 @@ export default function SubmissionModal({
     if (dialogRef.current) dialogRef.current.focus();
 
     function handleKeyDown(event) {
-      if (event.key === "Escape" && !busyRef.current) {
+      if (event.key === "Escape" && !event.defaultPrevented && !busyRef.current) {
         event.preventDefault();
         onCloseRef.current();
       }

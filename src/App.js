@@ -46,7 +46,7 @@ function sortTimeline(rows) {
   );
 }
 
-function personOptions(rows, checked) {
+function personOptions(rows) {
   const names = [];
   rows.forEach(({ people }) => {
     parsePeople(people).forEach((person) => {
@@ -55,7 +55,7 @@ function personOptions(rows, checked) {
   });
   return names
     .sort((a, b) => (a > b ? 1 : -1))
-    .map((person) => ({ person, checked, uid: uid() }));
+    .map((person) => ({ person, checked: true, uid: uid() }));
 }
 
 function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
@@ -89,8 +89,6 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
   const [addEventDate, updateAddEventDate] = useState("");
   const [addEventPrecise, updateAddEventPrecise] = useState(false);
   const [addEventDesc, updateAddEventDesc] = useState("");
-  const [addEventCheckboxesData, updateAddEventCheckboxesData] = useState([]);
-  const [addEventOtherPeople, updateAddEventOtherPeople] = useState("");
 
   const addButtonRef = useRef(null);
 
@@ -114,8 +112,7 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
       if (!active) return;
       const timeline = sortTimeline(rows.filter((row) => row && row.date && row.event));
       updateData(timeline);
-      updateFilterPeople(personOptions(timeline, true));
-      updateAddEventCheckboxesData(personOptions(timeline, false));
+      updateFilterPeople(personOptions(timeline));
     }
 
     if (process.env.NODE_ENV === "production") {
@@ -246,37 +243,11 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
     );
   });
 
-  const addEventCheckboxes = addEventCheckboxesData.map((checkData, index) => (
-    <div key={checkData.uid} className="form-field form-field--checkbox">
-      <label className="checkbox-container">
-        {checkData.person}
-        <input
-          type="checkbox"
-          onChange={() => {
-            updateAddEventCheckboxesData((oldOptions) =>
-              oldOptions.map((option, optionIndex) =>
-                optionIndex === index
-                  ? { ...option, checked: !option.checked }
-                  : option,
-              ),
-            );
-          }}
-          checked={checkData.checked}
-        />
-        <span className="checkmark" />
-      </label>
-    </div>
-  ));
-
   function resetAddFields() {
     updateAddEventType("");
-    updateAddEventCheckboxesData((options) =>
-      options.map((option) => ({ ...option, checked: false })),
-    );
     updateAddEventDate("");
     updateAddEventDesc("");
     updateAddEventPrecise(false);
-    updateAddEventOtherPeople("");
   }
 
   function closeAddModal() {
@@ -300,16 +271,6 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
           names
             .filter((person) => !existing.has(person))
             .map((person) => ({ person, checked: true, uid: uid() })),
-        )
-        .sort((a, b) => (a.person > b.person ? 1 : -1));
-    });
-    updateAddEventCheckboxesData((options) => {
-      const existing = new Set(options.map((option) => option.person));
-      return options
-        .concat(
-          names
-            .filter((person) => !existing.has(person))
-            .map((person) => ({ person, checked: false, uid: uid() })),
         )
         .sort((a, b) => (a.person > b.person ? 1 : -1));
     });
@@ -463,12 +424,7 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
           updateAddEventPrecise={updateAddEventPrecise}
           addEventDesc={addEventDesc}
           updateAddEventDesc={updateAddEventDesc}
-          addEventCheckboxes={addEventCheckboxes}
-          selectedPeople={addEventCheckboxesData
-            .filter((option) => option.checked)
-            .map((option) => option.person)}
-          addEventOtherPeople={addEventOtherPeople}
-          updateAddEventOtherPeople={updateAddEventOtherPeople}
+          peopleOptions={filterPeople.map((option) => option.person)}
         />
       </SubmissionModal>
 

@@ -1,0 +1,143 @@
+@import "./shared/index.scss";
+.people-picker {
+  max-width: 100%;
+  .picks {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 5px 0 2px;
+  }
+  .picks button {
+    background: $action-color-light;
+    cursor: pointer;
+    border: 0;
+    border-radius: 6px;
+    padding: 5px 9px 5px 12px;
+    font-size: 15px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .picks button span {
+    font-size: 22px;
+    line-height: 24px;
+    color: $action-color-dark;
+  }
+  .search-row {
+    position: relative;
+    margin-top: 8px;
+  }
+  .search-row input {
+    margin: 0;
+    padding: 11px 44px 11px 40px;
+    display: block;
+    font-size: 16px;
+  }
+  .search-glass {
+    position: absolute;
+    border: 2px solid #727272;
+    width: 15px;
+    height: 15px;
+    left: 14px;
+    top: calc(50% - 9px);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .search-glass::after {
+    content: "";
+    width: 7px;
+    height: 2px;
+    background: #727272;
+    position: absolute;
+    right: -6px;
+    bottom: -3px;
+    transform: rotate(45deg);
+  }
+  .toggle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 44px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+  .toggle span {
+    width: 10px;
+    height: 10px;
+    display: inline-block;
+    border: solid $dark-text;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  input[aria-expanded="true"] + .toggle span {
+    transform: translateY(3px) rotate(225deg);
+  }
+  [role="listbox"] {
+    margin-top: 5px;
+    border: 1px solid #d2d2d2;
+    border-radius: 5px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: 2;
+    background: white;
+    box-shadow: 0 4px 14px #0002;
+    &.opens-above {
+      top: auto;
+      bottom: calc(100% + 5px);
+    }
+  }
+  .plus {
+    color: $action-color-dark;
+    font-size: 24px;
+    font-weight: bold;
+    width: 21px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  [role="option"] {
+    display: flex;
+    min-height: 45px;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 13px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  [role="option"].active {
+    background: #f6f1fd;
+  }
+  @media (hover: hover) {
+    [role="option"]:hover {
+      background: #f6f1fd;
+    }
+  }
+  .tick {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    background: $checkmark;
+    position: relative;
+  }
+  [aria-selected="true"] .tick {
+    background: $action-color;
+  }
+  [aria-selected="true"] .tick::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 3px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+}

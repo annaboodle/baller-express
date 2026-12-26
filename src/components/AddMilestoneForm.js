@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 
+import PeoplePicker from "./PeoplePicker";
 import TurnstileWidget from "./TurnstileWidget";
 import useVerifiedSubmission from "../hooks/useVerifiedSubmission";
 import { normalizePeople, SubmissionError } from "../submissions";
@@ -20,13 +21,11 @@ export default function AddMilestoneForm({
   updateAddEventPrecise,
   addEventDesc,
   updateAddEventDesc,
-  addEventCheckboxes,
-  selectedPeople,
-  addEventOtherPeople,
-  updateAddEventOtherPeople,
+  peopleOptions,
 }) {
   const controllerRef = useRef(null);
   const [verificationReady, setVerificationReady] = useState(false);
+  const [selectedPeople, setSelectedPeople] = useState([]);
   const [contributorName, setContributorName] = useState("");
   const [contributorEmail, setContributorEmail] = useState("");
 
@@ -48,7 +47,7 @@ export default function AddMilestoneForm({
     }
 
     try {
-      const people = normalizePeople(selectedPeople, addEventOtherPeople);
+      const people = normalizePeople(selectedPeople);
       if (addEventDate < "1971-01-01") {
         throw new SubmissionError(
           "invalid_date",
@@ -158,23 +157,11 @@ export default function AddMilestoneForm({
         />
       </div>
 
-      <fieldset className="form-fieldset">
-        <legend className="form-label">Who was involved?</legend>
-        <div className="form-field--checkbox-wrap">{addEventCheckboxes}</div>
-      </fieldset>
-
-      <div className="form-field">
-        <label className="form-label" htmlFor="milestone-other-people">
-          Anyone else?
-        </label>
-        <p className="form-help">Separate each name by a comma.</p>
-        <input
-          id="milestone-other-people"
-          onChange={(event) => updateAddEventOtherPeople(event.target.value)}
-          value={addEventOtherPeople}
-          type="text"
-        />
-      </div>
+      <PeoplePicker
+        names={peopleOptions}
+        selected={selectedPeople}
+        onChange={setSelectedPeople}
+      />
 
       <div className="form-flex">
         <div className="form-field">

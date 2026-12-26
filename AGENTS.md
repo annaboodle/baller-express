@@ -32,6 +32,14 @@ group: introductions, moves, trips, weddings, babies, and other events.
   If a technical requirement appears to need a user-visible change, show the
   proposed wording or layout to the owner and wait for approval before editing.
 
+## Local form changes awaiting release
+
+The owner approved combining the Add a milestone people checklist and “Anyone
+else?” into a single “Who was involved?” picker. Search existing names or
+explicitly add one new name at a time. The dropdown floats over the form.
+Only selected names go into the existing `people` array. The mobile date field
+also fits the form width with spacing below the approximate-date checkbox.
+
 ## Current production
 
 GitHub Actions publishes the React site from protected `master` after owner approval. The site reads one seven-column generated CSV. Turnstile and the production Worker handle both forms. The old forms are closed. See **Production cutover** below for verification and the late-response reconciliation.
