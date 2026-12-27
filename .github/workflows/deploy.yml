@@ -22,7 +22,6 @@ jobs:
     timeout-minutes: 15
     env:
       CI: "true"
-      GENERATE_SOURCEMAP: "false"
       REACT_APP_PRODUCTION_TIMELINE_CSV: ${{ vars.PRODUCTION_TIMELINE_CSV }}
       REACT_APP_PRODUCTION_WORKER_ORIGIN: ${{ vars.PRODUCTION_WORKER_ORIGIN }}
       REACT_APP_PRODUCTION_TURNSTILE_SITE_KEY: ${{ vars.PRODUCTION_TURNSTILE_SITE_KEY }}
@@ -33,7 +32,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm ci --prefix worker

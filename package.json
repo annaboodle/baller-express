@@ -3,30 +3,33 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@testing-library/jest-dom": "^4.2.4",
-    "@testing-library/react": "^9.5.0",
-    "@testing-library/user-event": "^7.2.1",
-    "papaparse": "^5.2.0",
+    "papaparse": "^5.7.2",
     "react": "^16.13.1",
     "react-dom": "^16.13.1",
-    "react-scripts": "^5.0.1",
-    "sass": "^1.60.0",
     "stickybits": "^3.7.7",
-    "tabletop": "^1.6.3",
     "uid": "^1.0.0"
   },
-  "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "test:ci": "react-scripts test --watchAll=false",
-    "check:frontend": "npm run test:ci && npm run build",
-    "check:worker": "npm --prefix worker run check && npm --prefix worker test",
-    "check": "npm run check:frontend && npm run check:worker",
-    "eject": "react-scripts eject"
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^9.5.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "autoprefixer": "^10.4.20",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.0.0",
+    "postcss": "^8.5.0",
+    "sass": "^1.89.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
-  "eslintConfig": {
-    "extends": "react-app"
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "test": "vitest",
+    "test:ci": "vitest run",
+    "lint": "oxlint --deny-warnings src",
+    "check:frontend": "npm run lint && npm run test:ci && npm run build",
+    "check:worker": "npm --prefix worker run check && npm --prefix worker test",
+    "check": "npm run check:frontend && npm run check:worker"
   },
   "browserslist": {
     "production": [
@@ -40,5 +43,8 @@
       "last 1 safari version"
     ]
   },
-  "homepage": "https://ballerexpress.com"
+  "homepage": "https://ballerexpress.com",
+  "engines": {
+    "node": ">=24.15.0"
+  }
 }

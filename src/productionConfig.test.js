@@ -18,8 +18,8 @@ test("production uses only its Worker and published single-tab CSV", () => {
   for (const bad of [undefined, url.replace("single=true&", ""), url + "&gid=1", url.replace("docs.google.com", "example.org")]) {
     expect(validPublishedFeed(bad)).toBe(false);
   }
-  const display = jest.fn();
-  const spy = jest.spyOn(Papa, "parse").mockImplementation((_, options) =>
+  const display = vi.fn();
+  const spy = vi.spyOn(Papa, "parse").mockImplementation((_, options) =>
     options.complete({ data: [{ event_id: "one", date: "1/1/2000", event: "One" }], errors: [], meta: { fields: publicFields } }));
   try {
     loadPublishedTimeline(undefined, display);
@@ -30,6 +30,21 @@ test("production uses only its Worker and published single-tab CSV", () => {
   } finally {
     spy.mockRestore();
   }
+});
+
+test("public CSV preserves quoted people lists and multiline descriptions", () => {
+  const csv = [
+    "event_id,date,precise,event,people,type,size",
+    'evt_1,2026-01-02,Y,"She said ""hello,""\r\nthen waved.","Alice, Bob",event,m',
+    "",
+  ].join("\r\n");
+  const result = Papa.parse(csv, { header: true, skipEmptyLines: true });
+  expect(publicFeedMatches(result)).toBe(true);
+  expect(result.data).toHaveLength(1);
+  expect(result.data[0]).toMatchObject({
+    event: 'She said "hello,"\r\nthen waved.',
+    people: "Alice, Bob",
+  });
 });
 
 test("public feed rejects private columns, malformed rows and duplicate IDs", () => {

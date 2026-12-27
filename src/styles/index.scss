@@ -1,6 +1,6 @@
-@import "./shared/index.scss";
-@import "./forms.scss";
-@import "./modals.scss";
+@use "./shared/index.scss" as *;
+@use "./forms.scss";
+@use "./modals.scss";
 
 * {
   box-sizing: border-box;

@@ -1,0 +1,17 @@
+{
+  "plugins": ["react", "oxc", "unicorn", "typescript"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn"
+  },
+  "overrides": [
+    {
+      "files": ["src/components/SubmissionModal.jsx", "src/components/TurnstileWidget.jsx"],
+      "rules": { "react/refs": "off" }
+    },
+    {
+      "files": ["src/App.jsx"],
+      "rules": { "react/immutability": "off" }
+    }
+  ]
+}

@@ -4,11 +4,11 @@ import Papa from "papaparse";
 import App from "./App";
 import { SubmissionError } from "./submissions";
 
-jest.mock("papaparse", () => ({ parse: jest.fn() }));
-jest.mock("stickybits", () => jest.fn());
-jest.mock("./components/TurnstileWidget", () => {
-  const ReactForMock = require("react");
-  return function MockTurnstile({ action, onReady, onToken }) {
+vi.mock("papaparse", () => ({ default: { parse: vi.fn() } }));
+vi.mock("stickybits", () => ({ default: vi.fn() }));
+vi.mock("./components/TurnstileWidget", async () => {
+  const ReactForMock = await import("react");
+  function MockTurnstile({ action, onReady, onToken }) {
     const propsRef = ReactForMock.useRef({ onReady, onToken });
     propsRef.current = { onReady, onToken };
     ReactForMock.useEffect(() => {
@@ -22,7 +22,8 @@ jest.mock("./components/TurnstileWidget", () => {
       return () => propsRef.current.onReady(null);
     }, [action]);
     return <div data-testid={`turnstile-${action}`} />;
-  };
+  }
+  return { default: MockTurnstile };
 });
 
 const TEST_CONFIG = {
@@ -74,8 +75,8 @@ const SUBMITTED_MILESTONES = [
 
 function defaultApi(overrides = {}) {
   return {
-    submitMilestone: jest.fn(),
-    submitEditProposal: jest.fn(),
+    submitMilestone: vi.fn(),
+    submitEditProposal: vi.fn(),
     ...overrides,
   };
 }
@@ -88,12 +89,12 @@ function renderApp(api = defaultApi()) {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   let uuidCounter = 0;
   Object.defineProperty(globalThis, "crypto", {
     configurable: true,
     value: {
-      randomUUID: jest.fn(() => {
+      randomUUID: vi.fn(() => {
         uuidCounter += 1;
         return `00000000-0000-4000-8000-${String(uuidCounter).padStart(
           12,
@@ -303,7 +304,7 @@ test("sends an exact milestone payload and inserts the returned public event", a
     size: "m",
   };
   const api = defaultApi({
-    submitMilestone: jest.fn().mockResolvedValue({
+    submitMilestone: vi.fn().mockResolvedValue({
       ok: true,
       submissionId: "submission-new-1",
       event: acceptedEvent,
@@ -375,7 +376,7 @@ test("keeps a request ID for an unchanged retry and replaces it after edits", as
     { retryable: true },
   );
   const api = defaultApi({
-    submitMilestone: jest
+    submitMilestone: vi
       .fn()
       .mockRejectedValueOnce(retryError)
       .mockRejectedValueOnce(retryError)
@@ -423,7 +424,7 @@ test("keeps a request ID for an unchanged retry and replaces it after edits", as
 
 test("sends an edit proposal privately without changing the timeline", async () => {
   const api = defaultApi({
-    submitEditProposal: jest.fn().mockResolvedValue({
+    submitEditProposal: vi.fn().mockResolvedValue({
       ok: true,
       submissionId: "submission-edit-1",
     }),
@@ -469,7 +470,7 @@ test("sends an edit proposal privately without changing the timeline", async () 
 
 test("shows the approved message for a duplicate milestone", async () => {
   const api = defaultApi({
-    submitMilestone: jest.fn().mockRejectedValue(
+    submitMilestone: vi.fn().mockRejectedValue(
       new SubmissionError(
         "duplicate_submission",
         "This submission was already received.",
@@ -501,7 +502,7 @@ test("shows the approved message for a duplicate milestone", async () => {
 
 test("shows the approved message for a duplicate edit proposal", async () => {
   const api = defaultApi({
-    submitEditProposal: jest.fn().mockRejectedValue(
+    submitEditProposal: vi.fn().mockRejectedValue(
       new SubmissionError(
         "duplicate_submission",
         "This submission was already received.",

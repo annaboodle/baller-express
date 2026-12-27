@@ -15,13 +15,15 @@ point local code at writable production resources during development. See
 
 ## Frontend development
 
-Install the locked dependencies:
+Use Node.js 24 as specified in `.nvmrc`. With nvm, install Node and the locked
+dependencies together.
 
 ```sh
+nvm install
 npm ci
 ```
 
-Start the local development server:
+Start the local Vite development server:
 
 ```sh
 npm start
@@ -42,7 +44,10 @@ Run every local check:
 npm run check
 ```
 
-The individual frontend commands are `npm run test:ci` and `npm run build`.
+Run `npm run lint` for Oxlint, `npm test` for interactive Vitest, or
+`npm run test:ci` for a single test run. `npm run build` generates the Pages
+artifact in `build/`. Vite reads the same three public production settings
+from the manual Pages workflow. Keep production credentials out of the build.
 
 ## Submission Worker
 

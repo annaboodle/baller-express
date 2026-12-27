@@ -81,7 +81,7 @@ This section describes the legacy site. For release status see **Production cuto
 
 Stage 1 was completed on 2026-11-11 in then-draft PR [#5](https://github.com/annaboodle/baller-express/pull/5), which merged during cutover.
 
-- `src/App.test.js` contains four project-specific baseline tests for feed
+- `src/App.test.jsx` includes the project-specific baseline tests for feed
   merging/sorting, hidden rows, approximate dates, type/people filtering, and
   edit context.
 - `.github/workflows/ci.yml` defines read-only, non-deploying pull-request jobs
@@ -403,12 +403,23 @@ silently start paid usage.
 
 ## Run and verify the current frontend
 
-Install and start locally:
+Use Node.js 24 from `.nvmrc` locally and in both workflows. To install and start
+with nvm, run
 
 ```sh
+nvm install
 npm ci
 npm start
 ```
+
+Install devDependencies for local and Pages builds. Use `npm audit --omit=dev`
+for runtime dependencies and `npm audit` to include build and test tools.
+
+Vite serves React 16 at `http://localhost:3000` and builds the root
+`index.html` into `build/` for Pages. Keep browser settings explicitly
+allowlisted in `vite.config.mjs`. Only the two public staging settings belong
+in local development and only the three public production settings belong in
+the Pages build. Never expose the full process environment.
 
 Run all current checks:
 
@@ -416,9 +427,8 @@ Run all current checks:
 npm run check
 ```
 
-Node.js 20 is the checked-in and CI runtime target. The local machine currently
-uses Node.js 22, which also passes. A successful build alone is not sufficient
-verification.
+This runs Oxlint, Vitest with jsdom, the Vite build, and the separate Worker
+checks and Node tests. Keep the three required CI job names stable.
 
 ## Known operational gotchas
 
@@ -438,10 +448,9 @@ verification.
 - Cloudflare's dummy Turnstile success response uses `example.com` and omits the
   action. Use a real free staging widget restricted to the staging/local
   hostnames for end-to-end tests of the Worker's strict hostname/action checks.
-- The laptop currently runs Node.js 22.6.0. Wrangler 4.159.0 and newer require
-  Node.js 22.12.0 or newer, so the 2026-11-16 staging D1 provisioning used
-  Wrangler 4.158.0. Upgrade Node before adopting a newer Wrangler instead of
-  ignoring its engine requirement.
+- The 2026-11-16 staging D1 provisioning used Wrangler 4.158.0 on Node
+  22.6.0. Use the project Node version and check Wrangler's engine requirement
+  before future provider operations.
 - On 2026-11-16 the Turnstile dashboard's **Create** action stalled twice and
   created no widget. `wrangler turnstile widget list` verified the absence of a
   partial or duplicate resource, then authenticated Wrangler 4.158.0 created

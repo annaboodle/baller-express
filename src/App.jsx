@@ -4,16 +4,16 @@ import { loadPublishedTimeline } from "./publishedTimeline";
 import uid from "uid";
 import stickybits from "stickybits";
 
-import AddCommentIcon from "./components/icons/AddCommentIcon.js";
-import FilterIcon from "./components/icons/FilterIcon.js";
-import AddIcon from "./components/icons/AddIcon.js";
-import AddPhotoIcon from "./components/icons/AddPhotoIcon.js";
+import AddCommentIcon from "./components/icons/AddCommentIcon";
+import FilterIcon from "./components/icons/FilterIcon";
+import AddIcon from "./components/icons/AddIcon";
+import AddPhotoIcon from "./components/icons/AddPhotoIcon";
 
 import FilterModal from "./components/FilterModal";
 import Loader from "./components/Loader";
 import SubmissionModal from "./components/SubmissionModal";
-import AddMilestoneForm from "./components/AddMilestoneForm.js";
-import SubmitEditForm from "./components/SubmitEditForm.js";
+import AddMilestoneForm from "./components/AddMilestoneForm";
+import SubmitEditForm from "./components/SubmitEditForm";
 
 import { randomAvatarColors } from "./utils";
 import { photoMap } from "./photoMap";
@@ -52,7 +52,7 @@ function personOptions(rows) {
 
 function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
   const stage3EditPreviewEnabled =
-    process.env.NODE_ENV === "development" &&
+    import.meta.env.MODE === "development" &&
     new URLSearchParams(window.location.search).get("stage3EditPreview") === "1";
   const [submissionConfig] = useState(
     () => suppliedConfig || getSubmissionConfig(),
@@ -107,8 +107,8 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
       updateFilterPeople(personOptions(timeline));
     }
 
-    if (process.env.NODE_ENV === "production") {
-      loadPublishedTimeline(process.env.REACT_APP_PRODUCTION_TIMELINE_CSV, display);
+    if (import.meta.env.PROD) {
+      loadPublishedTimeline(import.meta.env.PUBLIC_CONFIG.REACT_APP_PRODUCTION_TIMELINE_CSV, display);
     } else {
       Papa.parse(MASTER_SHEET, {
         download: true,

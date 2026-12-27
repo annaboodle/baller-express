@@ -25,9 +25,9 @@ function response({ ok = true, status = 200, body, retryAfter }) {
   return {
     ok,
     status,
-    json: jest.fn().mockResolvedValue(body),
+    json: vi.fn().mockResolvedValue(body),
     headers: {
-      get: jest.fn((name) =>
+      get: vi.fn((name) =>
         name.toLowerCase() === "retry-after" ? retryAfter || null : null,
       ),
     },
@@ -74,7 +74,7 @@ test("Stage 3 config is available only for exact localhost and a workers.dev ori
 
 test("missing public config fails closed instead of falling back", async () => {
   const config = getSubmissionConfig({}, { origin: "http://localhost:3000" });
-  const api = createSubmissionApi(config, jest.fn());
+  const api = createSubmissionApi(config, vi.fn());
 
   await expect(api.submitMilestone({})).rejects.toMatchObject({
     code: "service_unavailable",
@@ -122,7 +122,7 @@ test("request IDs use a secure RFC 4122 version 4 fallback", () => {
 });
 
 test("submission API posts JSON to the exact milestone route", async () => {
-  const fetchImpl = jest.fn().mockResolvedValue(
+  const fetchImpl = vi.fn().mockResolvedValue(
     response({
       status: 201,
       body: { ok: true, submissionId: "submission-1", event: PUBLIC_EVENT },
@@ -153,7 +153,7 @@ test("submission API posts JSON to the exact milestone route", async () => {
 test("submission API strips unexpected response fields", async () => {
   const api = createSubmissionApi(
     CONFIG,
-    jest.fn().mockResolvedValue(
+    vi.fn().mockResolvedValue(
       response({
         status: 201,
         body: {
@@ -177,7 +177,7 @@ test("submission API strips unexpected response fields", async () => {
 });
 
 test("submission API preserves safe retry information and ignores raw messages", async () => {
-  const fetchImpl = jest.fn().mockResolvedValue(
+  const fetchImpl = vi.fn().mockResolvedValue(
     response({
       ok: false,
       status: 429,
@@ -204,7 +204,7 @@ test("submission API preserves safe retry information and ignores raw messages",
 test("network and malformed success responses fail safely", async () => {
   const networkApi = createSubmissionApi(
     CONFIG,
-    jest.fn().mockRejectedValue(new Error("private network detail")),
+    vi.fn().mockRejectedValue(new Error("private network detail")),
   );
   await expect(networkApi.submitMilestone({})).rejects.toMatchObject({
     code: "network_error",
@@ -213,7 +213,7 @@ test("network and malformed success responses fail safely", async () => {
 
   const malformedApi = createSubmissionApi(
     CONFIG,
-    jest.fn().mockResolvedValue(
+    vi.fn().mockResolvedValue(
       response({ body: { ok: true, submissionId: "submission-1" } }),
     ),
   );
@@ -223,8 +223,8 @@ test("network and malformed success responses fail safely", async () => {
 });
 
 test("a stalled staging request aborts with a safe retryable timeout", async () => {
-  jest.useFakeTimers();
-  const fetchImpl = jest.fn((_url, options) =>
+  vi.useFakeTimers();
+  const fetchImpl = vi.fn((_url, options) =>
     new Promise((_resolve, reject) => {
       options.signal.addEventListener("abort", () => {
         const error = new Error("private abort detail");
@@ -236,11 +236,11 @@ test("a stalled staging request aborts with a safe retryable timeout", async () 
   const api = createSubmissionApi(CONFIG, fetchImpl);
   const request = api.submitMilestone({});
 
-  jest.runOnlyPendingTimers();
+  vi.runOnlyPendingTimers();
   await expect(request).rejects.toMatchObject({
     code: "network_error",
     message: "The staging request took too long. Please try again.",
     retryable: true,
   });
-  jest.useRealTimers();
+  vi.useRealTimers();
 });

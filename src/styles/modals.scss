@@ -1,4 +1,4 @@
-@import "./shared/index.scss";
+@use "./shared/index.scss" as *;
 
 .modal-wrap {
   display: none;

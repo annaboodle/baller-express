@@ -306,7 +306,7 @@ or broader sharing than listed here.
 3. From `worker/`, apply `migrations/0001_stage2.sql` to that remote staging
    database with the database name, `--remote`, and the explicit ignored
    staging config. On 2026-11-16 this used Wrangler 4.158.0 because the local
-   Node.js 22.6.0 runtime does not meet newer Wrangler releases' Node 22.12.0
+   Node.js 22.6.0 runtime did not meet newer Wrangler releases' Node 22.12.0
    requirement. Verify the six application tables and `d1_migrations`;
    Cloudflare's internal `_cf_KV` table may also be visible.
 4. Create one free staging-only Turnstile widget named **Baller Express
@@ -484,8 +484,9 @@ local review server was stopped. Production resources were unchanged.
 2. Fill only `REACT_APP_STAGE3_WORKER_ORIGIN` with the path-free HTTPS staging
    `workers.dev` origin and `REACT_APP_STAGE3_TURNSTILE_SITE_KEY` with the public
    staging site key. Never add the Turnstile secret or any Google credential.
-3. Start or restart the frontend with `npm start`; Create React App reads these
-   variables only at startup.
+3. Use the Node.js version in `.nvmrc` and start the frontend with `npm start`.
+   Restart Vite after editing these variables. The browser configuration in
+   `vite.config.mjs` keeps the public staging settings separate from Pages.
 4. Open exactly `http://localhost:3000`, not `127.0.0.1` or another port. The
    browser integration intentionally fails closed everywhere else.
 5. Keep `SUBMISSIONS_ENABLED=false` during layout-only review. Enable it only

@@ -1,4 +1,4 @@
-@import "./shared/index.scss";
+@use "./shared/index.scss" as *;
 
 //// FORM
 form {

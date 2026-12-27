@@ -29,21 +29,21 @@ beforeEach(() => {
   Object.defineProperty(window, "crypto", {
     configurable: true,
     value: {
-      randomUUID: jest.fn(() => "00000000-0000-4000-8000-000000000001"),
+      randomUUID: vi.fn(() => "00000000-0000-4000-8000-000000000001"),
     },
   });
 });
 
 test("consumes a pending verification before awaiting the submission", async () => {
   const request = deferred();
-  const submit = jest.fn(() => request.promise);
-  const onSuccess = jest.fn();
+  const submit = vi.fn(() => request.promise);
+  const onSuccess = vi.fn();
   const hook = renderSubmissionHook({
     submit,
     onSuccess,
-    onDuplicate: jest.fn(),
+    onDuplicate: vi.fn(),
   });
-  const controller = { execute: jest.fn(), reset: jest.fn() };
+  const controller = { execute: vi.fn(), reset: vi.fn() };
 
   act(() => {
     hook.current.begin({ description: "A milestone" }, controller);
@@ -73,17 +73,17 @@ test("consumes a pending verification before awaiting the submission", async () 
 });
 
 test("ignores a late token after verification execution throws", async () => {
-  const submit = jest.fn();
+  const submit = vi.fn();
   const hook = renderSubmissionHook({
     submit,
-    onSuccess: jest.fn(),
-    onDuplicate: jest.fn(),
+    onSuccess: vi.fn(),
+    onDuplicate: vi.fn(),
   });
   const controller = {
-    execute: jest.fn(() => {
+    execute: vi.fn(() => {
       throw new Error("private Turnstile detail");
     }),
-    reset: jest.fn(),
+    reset: vi.fn(),
   };
 
   act(() => {
@@ -104,13 +104,13 @@ test("ignores a late token after verification execution throws", async () => {
 
 test("ignores a second begin while a submission is active", async () => {
   const request = deferred();
-  const submit = jest.fn(() => request.promise);
+  const submit = vi.fn(() => request.promise);
   const hook = renderSubmissionHook({
     submit,
-    onSuccess: jest.fn(),
-    onDuplicate: jest.fn(),
+    onSuccess: vi.fn(),
+    onDuplicate: vi.fn(),
   });
-  const controller = { execute: jest.fn(), reset: jest.fn() };
+  const controller = { execute: vi.fn(), reset: vi.fn() };
 
   act(() => {
     hook.current.begin({ description: "First milestone" }, controller);

@@ -7,9 +7,9 @@ import TurnstileWidget, {
 
 function callbacks(overrides = {}) {
   return {
-    onReady: jest.fn(),
-    onToken: jest.fn(),
-    onFailure: jest.fn(),
+    onReady: vi.fn(),
+    onToken: vi.fn(),
+    onFailure: vi.fn(),
     ...overrides,
   };
 }
@@ -43,13 +43,13 @@ test("loads only the official explicit-render script", () => {
 test("renders explicit execute mode, exposes a controller, and removes on unmount", async () => {
   let renderOptions;
   window.turnstile = {
-    render: jest.fn((_element, options) => {
+    render: vi.fn((_element, options) => {
       renderOptions = options;
       return "widget-1";
     }),
-    execute: jest.fn(),
-    reset: jest.fn(),
-    remove: jest.fn(),
+    execute: vi.fn(),
+    reset: vi.fn(),
+    remove: vi.fn(),
   };
   const props = callbacks();
   const { container, unmount } = render(
@@ -90,13 +90,13 @@ test("renders explicit execute mode, exposes a controller, and removes on unmoun
 test("converts widget failures, expiry, and timeout into safe retry messages", async () => {
   let renderOptions;
   window.turnstile = {
-    render: jest.fn((_element, options) => {
+    render: vi.fn((_element, options) => {
       renderOptions = options;
       return "widget-2";
     }),
-    execute: jest.fn(),
-    reset: jest.fn(),
-    remove: jest.fn(),
+    execute: vi.fn(),
+    reset: vi.fn(),
+    remove: vi.fn(),
   };
   const props = callbacks();
   render(
