@@ -158,11 +158,15 @@ test("filters loaded milestones by type", async () => {
   fireEvent.click(container.querySelector(".btn--orange"));
   const filterModal = getByText("Filter the timeline").closest(".modal-wrap");
   const tripFilter = within(filterModal).getByLabelText("trip");
+  const moveFilter = within(filterModal).getByLabelText("move");
 
   fireEvent.click(tripFilter);
   expect(tripItem).toHaveClass("hide");
+  expect(moveFilter).toBeChecked();
+  fireEvent.click(moveFilter);
   fireEvent.click(tripFilter);
   expect(tripItem).not.toHaveClass("hide");
+  expect(moveFilter).not.toBeChecked();
 });
 
 test("the people filter matches all by default and retains the choice until cleared", () => {
