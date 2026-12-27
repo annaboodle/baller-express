@@ -18,8 +18,8 @@ test("production uses only its Worker and published single-tab CSV", () => {
   for (const bad of [undefined, url.replace("single=true&", ""), url + "&gid=1", url.replace("docs.google.com", "example.org")]) {
     expect(validPublishedFeed(bad)).toBe(false);
   }
-  const display = jest.fn();
-  const spy = jest.spyOn(Papa, "parse").mockImplementation((_, options) =>
+  const display = vi.fn();
+  const spy = vi.spyOn(Papa, "parse").mockImplementation((_, options) =>
     options.complete({ data: [{ event_id: "one", date: "1/1/2000", event: "One" }], errors: [], meta: { fields: publicFields } }));
   try {
     loadPublishedTimeline(undefined, display);

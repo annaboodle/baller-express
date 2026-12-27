@@ -3,7 +3,7 @@ import { fireEvent, render } from "@testing-library/react";
 
 import SubmissionModal from "./SubmissionModal";
 
-function ModalFixture({ open = true, busy = false, onClose = jest.fn() }) {
+function ModalFixture({ open = true, busy = false, onClose = vi.fn() }) {
   return (
     <SubmissionModal
       open={open}
@@ -32,7 +32,7 @@ test("labels and focuses the open dialog", () => {
 });
 
 test("closes from the button, backdrop, and Escape key", () => {
-  const onClose = jest.fn();
+  const onClose = vi.fn();
   const { getByLabelText, getByTestId } = render(
     <ModalFixture onClose={onClose} />,
   );
@@ -45,7 +45,7 @@ test("closes from the button, backdrop, and Escape key", () => {
 });
 
 test("blocks dismissal while a submission is in progress", () => {
-  const onClose = jest.fn();
+  const onClose = vi.fn();
   const { getByLabelText, getByRole, getByTestId } = render(
     <ModalFixture busy onClose={onClose} />,
   );
@@ -62,7 +62,7 @@ test("blocks dismissal while a submission is in progress", () => {
 
 test("returns focus to the opening control when the dialog unmounts", () => {
   const returnFocusRef = createRef();
-  const onClose = jest.fn();
+  const onClose = vi.fn();
   const { getByRole, rerender } = render(
     <>
       <button ref={returnFocusRef}>Open submissions</button>
@@ -98,7 +98,7 @@ test("returns focus to the opening control when the dialog unmounts", () => {
 
 test("wraps Tab from the final control to the first control", () => {
   const { getByLabelText, getByText } = render(
-    <SubmissionModal open onClose={jest.fn()} titleId="tab-title">
+    <SubmissionModal open onClose={vi.fn()} titleId="tab-title">
       <h2 id="tab-title">Submission form</h2>
       <button type="button">First form control</button>
       <button type="button">Final form control</button>
@@ -113,7 +113,7 @@ test("wraps Tab from the final control to the first control", () => {
 
 test("wraps Shift+Tab from the first control to the final control", () => {
   const { getByLabelText, getByText } = render(
-    <SubmissionModal open onClose={jest.fn()} titleId="shift-tab-title">
+    <SubmissionModal open onClose={vi.fn()} titleId="shift-tab-title">
       <h2 id="shift-tab-title">Submission form</h2>
       <button type="button">First form control</button>
       <button type="button">Final form control</button>

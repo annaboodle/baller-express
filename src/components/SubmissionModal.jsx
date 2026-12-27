@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 
 import useMobileSheet from "./useMobileSheet";
 import "../styles/mobile-sheet.scss";
-import CloseIcon from "./icons/CloseIcon.js";
+import CloseIcon from "./icons/CloseIcon";
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",

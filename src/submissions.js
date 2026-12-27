@@ -40,7 +40,7 @@ function unavailableConfig(message) {
 }
 
 export function getSubmissionConfig(
-  env = process.env,
+  env = import.meta.env.PUBLIC_CONFIG,
   location = currentLocation(),
 ) {
   if (location?.origin === "https://ballerexpress.com") {
