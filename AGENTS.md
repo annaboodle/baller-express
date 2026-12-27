@@ -1,6 +1,6 @@
 # Baller Express project guide
 
-Last reviewed: 2026-12-26
+Last reviewed: 2026-12-27
 
 ## Keep this file alive
 
@@ -400,6 +400,17 @@ silently start paid usage.
 - The owner accepts a brief interruption to the public timeline during an
   approved production cutover if it simplifies the switch. See the production
   cutover checklist in `docs/submissions.md`.
+
+## Dependency maintenance
+
+- Keep Dependabot security updates active. Routine npm and GitHub Actions
+  updates run monthly through `.github/dependabot.yml`.
+- Only verified Dependabot npm patch PRs can merge automatically after all
+  three required checks pass. The merge job never checks out PR code and
+  uses the exact tested head SHA. Minor, major and workflow changes need
+  manual review. Production releases still require owner approval.
+- See [Dependency maintenance](docs/submissions.md#dependency-maintenance)
+  for the monthly review and how to check for paused updates.
 
 ## Run and verify the current frontend
 
