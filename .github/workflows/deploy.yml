@@ -41,7 +41,7 @@ jobs:
         if: inputs.publish
         run: node scripts/check-production-feed.mjs
       - run: cp CNAME build/CNAME
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: build
 
