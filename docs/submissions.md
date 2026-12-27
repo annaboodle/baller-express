@@ -713,6 +713,27 @@ Completed and verified on 2026-11-11:
 4. Enable **Require branches to be up to date before merging**.
 5. Confirm force pushes, deletion, and bypass remain disabled.
 
+## Dependency maintenance
+
+GitHub checks npm in the root and `worker/` and checks GitHub Actions on the
+first of each month at 08:00 Pacific. Routine npm patches and minor upgrades
+use separate groups. Major upgrades stay individual. Keep security updates
+enabled so available security fixes can be proposed between scheduled runs.
+
+The CI workflow verifies the single Dependabot commit with the pinned
+`dependabot/fetch-metadata` action in a read-only job. Every proposed update
+must be an npm patch with no reported maintainer change. Only modifications
+to existing npm manifests or lockfiles qualify. After the three required jobs
+succeed, a separate job with no checkout requests a normal merge of that
+exact revision. Branch protection still applies. Repository-wide auto-merge
+is unnecessary. Review skipped or failed updates manually.
+
+During monthly review, check open alerts, unresolved pull requests and test
+failures. Check **Settings → Advanced Security** for paused Dependabot updates.
+Resolve stale pull requests and verify that security updates resume. Compare
+`master` with the most recent successful Pages publication so merged fixes
+reach the live site through the usual owner-approved release.
+
 ## GitHub settings: do after the deployment workflow exists
 
 1. Create a GitHub environment named `production`.

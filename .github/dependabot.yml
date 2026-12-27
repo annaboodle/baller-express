@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - "/"
+      - "/worker"
+    schedule:
+      interval: monthly
+      time: "08:00"
+      timezone: America/Los_Angeles
+    # Keep space for both routine groups and one individual major update.
+    open-pull-requests-limit: 3
+    groups:
+      npm-patches:
+        update-types: [patch]
+      npm-minors:
+        update-types: [minor]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+      time: "08:00"
+      timezone: America/Los_Angeles
+    open-pull-requests-limit: 2
+    groups:
+      actions-routine:
+        update-types: [patch, minor]
