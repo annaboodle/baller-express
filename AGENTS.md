@@ -1,6 +1,6 @@
 # Baller Express project guide
 
-Last reviewed: 2026-11-20
+Last reviewed: 2026-12-26
 
 ## Keep this file alive
 
@@ -32,13 +32,25 @@ group: introductions, moves, trips, weddings, babies, and other events.
   If a technical requirement appears to need a user-visible change, show the
   proposed wording or layout to the owner and wait for approval before editing.
 
-## Local form changes awaiting release
+## Owner-approved frontend behavior
 
 The owner approved combining the Add a milestone people checklist and “Anyone
 else?” into a single “Who was involved?” picker. Search existing names or
 explicitly add one new name at a time. The dropdown floats over the form.
 Only selected names go into the existing `people` array. The mobile date field
 also fits the form width with spacing below the approximate-date checkbox.
+
+Timeline filters search existing names only. An empty selection means Everyone.
+With two or more people, match all by default. Preserve a switch to any until
+the selection is cleared. Combine people and milestone types for the count,
+orange indicator and empty state. Adjust filters reopens the current selection.
+Keep the footer below long timelines and at the viewport bottom on short pages.
+
+Filters, Add a milestone and Propose an edit share SubmissionModal and
+useMobileSheet. On mobile, pin the heading above a scrolling body and limit
+drag dismissal to the handle. Lock the root scroll only so the timeline header
+stays visible. Block dismissal during submission. Keep desktop dialogs and
+the existing submission data contract.
 
 ## Current production
 

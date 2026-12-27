@@ -1,0 +1,123 @@
+@import "./shared/index.scss";
+.modal-wrap.modal-open .modal.modal--filter {
+  outline: none;
+  .filter-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 5px;
+    .filter-title {margin-bottom: 0;}
+    @media (max-width: $break-mobile) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+  }
+  .filter-count {
+    color: #686868;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 790px) {
+    width: min(80vw, 740px);
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    overflow-y: auto;
+    .form-field--checkbox {width: 25%;}
+  }
+  .filter-block--type, .filter-block--people, .filter-type {height: auto;}
+  .filter-block--people {margin-top: 12px;}
+  .check-all, .clear {
+    cursor: pointer;
+    font-size: 16px;
+    color: $action-color-dark;
+    background: transparent;
+    border: none;
+  }
+  .filter-header, .people-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 20px;
+    h3 {margin: 0;}
+  }
+  .filter-header {
+    padding: 12px 0 4px;
+    .check-all {padding: 10px 0;}
+  }
+  .people-heading {
+    min-height: 44px;
+    .clear {padding: 10px 0;}
+  }
+  .people-heading .exclusive-wrapper {
+    align-items: center;
+    margin: 0 0 0 auto;
+    min-height: 44px;
+    cursor: pointer;
+    .switch {flex: 0 0 44px;}
+    input:focus-visible + .slider {outline: 2px solid $action-color-dark; outline-offset: 3px;}
+  }
+  .search-row input {
+    width: 100%;
+    border: 1px solid $form-field-border;
+    border-radius: 5px;
+    &:focus {outline: 1px solid $action-color-dark; border-color: $action-color-dark;}
+  }
+  @media (max-width: 365px) {
+    .search-row input[aria-describedby="filter-everyone"]::placeholder {
+      font-size: clamp(12px, calc(8vw - 13px), 16px);
+    }
+  }
+  .people-picker [aria-disabled="true"] {cursor: default; background: white; color: #666;}
+  .checkbox-container input:focus-visible + .checkmark {outline: 2px solid $action-color-dark;}
+  @media (max-width: $break-mobile) {
+    .filter-title {margin-right: 20px;}
+    .people-heading .exclusive-wrapper {
+      width: 100%;
+      justify-content: space-between;
+      margin: 0 0 6px;
+    }
+  }
+}
+
+.header .btn--filtered::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: calc(50% + 7px);
+  width: 9px;
+  height: 9px;
+  background: $btn-icon-orange;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white;
+  pointer-events: none;
+}
+
+.timeline--empty {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  margin-bottom: 0;
+
+  .empty-results {
+    margin: auto 0;
+    padding: 20px;
+    text-align: center;
+    font-size: 16px;
+
+    p { margin: 0; }
+
+    button {
+      background: transparent;
+      border: 0;
+      color: $action-color-dark;
+      font-size: inherit;
+      min-height: 44px;
+      padding: 8px 12px;
+      cursor: pointer;
+
+      &:hover, &:focus-visible { text-decoration: underline; }
+    }
+  }
+}

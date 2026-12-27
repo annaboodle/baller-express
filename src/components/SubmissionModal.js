@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from "react";
 
+import useMobileSheet from "./useMobileSheet";
+import "../styles/mobile-sheet.scss";
 import CloseIcon from "./icons/CloseIcon.js";
 
 const FOCUSABLE_SELECTOR = [
@@ -26,10 +28,11 @@ export default function SubmissionModal({
   const dialogRef = useRef(null);
   const previousFocusRef = useRef(null);
   const busyRef = useRef(busy);
-  const onCloseRef = useRef(onClose);
+  const { close, grip } = useMobileSheet(open, onClose, busy);
+  const onCloseRef = useRef(close);
 
   busyRef.current = busy;
-  onCloseRef.current = onClose;
+  onCloseRef.current = close;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -90,11 +93,11 @@ export default function SubmissionModal({
   if (!open) return null;
 
   function requestClose() {
-    if (!busy) onClose();
+    if (!busy) close();
   }
 
   return (
-    <div className={`modal-wrap modal-open ${wrapperClassName}`.trim()}>
+    <div className={`modal-wrap modal-open mobile-sheet ${wrapperClassName}`.trim()}>
       <div
         className="modal-bg"
         aria-hidden="true"
@@ -110,6 +113,7 @@ export default function SubmissionModal({
         aria-busy={busy ? "true" : undefined}
         tabIndex="-1"
       >
+        <div className="sheet-grip" aria-hidden="true" {...grip} />
         <button
           type="button"
           className="modal-close"

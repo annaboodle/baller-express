@@ -15,7 +15,15 @@ body {
   margin: 0 0;
 }
 
+.App {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
 .timeline {
+  width: 100%;
   max-width: 1005px;
   margin: 0 auto 90px;
   padding: 0 60px;
@@ -498,6 +506,7 @@ body {
 }
 
 .footer {
+  margin-top: auto;
   padding: 20px;
   font-size: 13px;
   text-align: center;

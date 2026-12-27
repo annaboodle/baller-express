@@ -7,7 +7,7 @@
     flex-wrap: wrap;
     padding: 5px 0 2px;
   }
-  .picks button {
+  .picks button, .everyone-chip {
     background: $action-color-light;
     cursor: pointer;
     border: 0;
@@ -20,6 +20,11 @@
     gap: 10px;
     max-width: 100%;
     overflow-wrap: anywhere;
+  }
+  .everyone-chip {
+    cursor: default;
+    padding-inline: 12px;
+    line-height: 24px;
   }
   .picks button span {
     font-size: 22px;

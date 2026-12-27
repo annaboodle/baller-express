@@ -1,11 +1,12 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
+import { isMobileSheet } from "./useMobileSheet";
 import "../styles/people-picker.scss";
 
 function nameKey(name) {
   return name.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
 }
 
-export default function PeoplePicker({ names, selected, onChange }) {
+export default function PeoplePicker({ names, selected, onChange, filter = false }) {
   const input = useRef(null);
   const list = useRef(null);
   const [query, setQuery] = useState("");
@@ -20,20 +21,58 @@ export default function PeoplePicker({ names, selected, onChange }) {
     if (normalized.includes(key)) choices.set(normalized, name);
   }
   const matches = [...choices.values()];
-  const canAdd = candidate && !candidate.includes(",") && !choices.has(key);
+  const canAdd = !filter && candidate && !candidate.includes(",") && !choices.has(key);
   if (canAdd) matches.push(candidate);
-  const expanded = open && matches.length > 0;
+  const everyone = filter && selected.length === 0;
+  const expanded = open && (filter || matches.length > 0);
 
   // Keep the list inside the visible part of the dialog, including with a phone keyboard.
   useLayoutEffect(() => {
     if (!expanded) return;
     const dialog = input.current.closest(".modal");
     const viewport = window.visualViewport;
-    function placeList() {
+    const body = input.current.closest(".sheet-content");
+    // New name chips can push the search field below the keyboard.
+    if (!filter && body?.clientHeight && document.activeElement === input.current) {
+      const bounds = body.getBoundingClientRect();
       const field = input.current.getBoundingClientRect();
-      const modal = dialog.getBoundingClientRect();
+      if (field.bottom > bounds.bottom - 8) body.scrollTop += field.bottom - bounds.bottom + 8;
+      else if (field.top < bounds.top + 8) body.scrollTop += field.top - bounds.top - 8;
+    }
+    function placeList() {
+      if (filter && body && isMobileSheet()) {
+        const menu = list.current;
+        const row = input.current.parentElement;
+        const picker = row.parentElement;
+        for (const prop of ["position", "top", "left", "bottom", "width", "max-height"]) {
+          menu.style.removeProperty(prop);
+        }
+        body.scrollTop = body.scrollHeight;
+        const available = row.getBoundingClientRect().top - body.getBoundingClientRect().top;
+        const chips = row.getBoundingClientRect().top - picker.getBoundingClientRect().top;
+        const gap = available - chips >= 60 ? chips : 0;
+        menu.style.setProperty("--list-bottom", "calc(100% + " + (gap + 5) + "px)");
+        menu.style.setProperty("--list-height", Math.min(227, Math.max(46, available - gap - 9)) + "px");
+        return;
+      }
+      const field = input.current.getBoundingClientRect();
+      const modal = body && body.clientHeight ? body.getBoundingClientRect() : dialog.getBoundingClientRect();
       const top = viewport?.offsetTop || 0;
       const bottom = top + (viewport?.height || window.innerHeight);
+      if (filter) {
+        // Keep the chips and toggle usable on short screens with the count present.
+        const pickerTop = input.current.closest(".people-picker").getBoundingClientRect().top;
+        const anchorTop = pickerTop - top >= 58 ? pickerTop : field.top;
+        const up = bottom - field.bottom < 104 && anchorTop - top > bottom - field.bottom;
+        const space = up ? anchorTop - top : bottom - field.bottom;
+        Object.assign(list.current.style, {
+          position: "fixed", left: field.left + "px", width: field.width + "px",
+          top: up ? "auto" : field.bottom + "px",
+          bottom: up ? (window.innerHeight - anchorTop + 5) + "px" : "auto",
+          maxHeight: Math.max(44, Math.min(227, space - 12)) + "px"
+        });
+        return;
+      }
       const above = field.top - Math.max(top, modal.top) - 10;
       const below = Math.min(bottom, modal.bottom) - field.bottom - 10;
       const upwards = below < 180 && above > below;
@@ -42,22 +81,34 @@ export default function PeoplePicker({ names, selected, onChange }) {
         Math.max(48, Math.min(227, upwards ? above : below)) + "px";
     }
     placeList();
+    const observer = body && window.ResizeObserver ? new ResizeObserver(placeList) : null;
+    if (observer) observer.observe(body);
+    if (!filter) body?.addEventListener("scroll", placeList);
     dialog.addEventListener("scroll", placeList);
     window.addEventListener("resize", placeList);
     viewport?.addEventListener("resize", placeList);
     viewport?.addEventListener("scroll", placeList);
     return () => {
+      observer?.disconnect();
+      body?.removeEventListener("scroll", placeList);
       dialog.removeEventListener("scroll", placeList);
       window.removeEventListener("resize", placeList);
       viewport?.removeEventListener("resize", placeList);
       viewport?.removeEventListener("scroll", placeList);
     };
-  }, [expanded, selected]);
+  }, [expanded, selected, filter]);
 
   useLayoutEffect(() => {
     if (!expanded) return;
     if (active < 0) list.current.scrollTop = 0;
-    else list.current.children[active]?.scrollIntoView?.({ block: "nearest" });
+    else {
+      const option = list.current.children[active];
+      if (!option) return;
+      const bounds = list.current.getBoundingClientRect();
+      const item = option.getBoundingClientRect();
+      if (item.bottom > bounds.bottom) list.current.scrollTop += item.bottom - bounds.bottom;
+      else if (item.top < bounds.top) list.current.scrollTop += item.top - bounds.top;
+    }
   }, [expanded, active, query]);
 
   function close() {
@@ -98,11 +149,12 @@ export default function PeoplePicker({ names, selected, onChange }) {
 
   return (
     <div className="form-field people-picker">
-      <label className="form-label" htmlFor="milestone-people">
+      {!filter && <label className="form-label" htmlFor="milestone-people">
         Who was involved?
-      </label>
-      {selected.length > 0 && (
+      </label>}
+      {(everyone || selected.length > 0) && (
         <div className="picks">
+          {everyone && <span id="filter-everyone" className="everyone-chip">Everyone</span>}
           {selected.map((name) => (
             <button
               key={name}
@@ -122,7 +174,7 @@ export default function PeoplePicker({ names, selected, onChange }) {
       <div className="search-row">
         <span className="search-glass" aria-hidden="true" />
         <input
-          id="milestone-people"
+          id={filter ? "filter-people" : "milestone-people"}
           ref={input}
           type="text"
           role="combobox"
@@ -130,12 +182,13 @@ export default function PeoplePicker({ names, selected, onChange }) {
           autoCorrect="off"
           spellCheck="false"
           maxLength={80}
-          placeholder="Search or add names"
+          placeholder={filter ? (everyone ? "Search for specific people" : "Search names") : "Search or add names"}
+          aria-describedby={everyone ? "filter-everyone" : undefined}
           aria-controls="people-options"
           aria-autocomplete="list"
           aria-expanded={expanded}
           aria-activedescendant={
-            expanded && active >= 0 ? `person-${active}` : undefined
+            expanded && matches[active] ? `person-${active}` : undefined
           }
           value={query}
           onChange={(event) => {
@@ -170,8 +223,9 @@ export default function PeoplePicker({ names, selected, onChange }) {
           role="listbox"
           hidden={!expanded}
           aria-multiselectable="true"
-          aria-label="Who was involved?"
+          aria-label={filter ? "People" : "Who was involved?"}
         >
+          {!matches.length && filter && <div role="option" aria-disabled="true" aria-selected="false">No matches</div>}
           {matches.map((name, index) => {
             const isNew = canAdd && name === candidate;
             return (
