@@ -8,13 +8,16 @@ updates:
       interval: monthly
       time: "08:00"
       timezone: America/Los_Angeles
-    # Keep space for both routine groups and one individual major update.
-    open-pull-requests-limit: 3
+    # Allow room for patch and minor groups while major upgrades await review.
+    open-pull-requests-limit: 8
     groups:
       npm-patches:
         update-types: [patch]
       npm-minors:
         update-types: [minor]
+      react-major:
+        patterns: [react, react-dom]
+        update-types: [major]
 
   - package-ecosystem: github-actions
     directory: "/"
@@ -22,7 +25,7 @@ updates:
       interval: monthly
       time: "08:00"
       timezone: America/Los_Angeles
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 5
     groups:
       actions-routine:
         update-types: [patch, minor]
