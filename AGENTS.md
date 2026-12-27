@@ -410,6 +410,11 @@ npm ci
 npm start
 ```
 
+Install devDependencies for local and Pages builds. Use `npm audit --omit=dev`
+for runtime dependencies and `npm audit` to include build and test tools.
+The scoped SockJS override pins the patched WebSocket driver outside
+SockJS's declared range. Remove the override when retiring react-scripts.
+
 Run all current checks:
 
 ```sh

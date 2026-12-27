@@ -32,6 +32,21 @@ test("production uses only its Worker and published single-tab CSV", () => {
   }
 });
 
+test("public CSV preserves quoted people lists and multiline descriptions", () => {
+  const csv = [
+    "event_id,date,precise,event,people,type,size",
+    'evt_1,2026-01-02,Y,"She said ""hello,""\r\nthen waved.","Alice, Bob",event,m',
+    "",
+  ].join("\r\n");
+  const result = Papa.parse(csv, { header: true, skipEmptyLines: true });
+  expect(publicFeedMatches(result)).toBe(true);
+  expect(result.data).toHaveLength(1);
+  expect(result.data[0]).toMatchObject({
+    event: 'She said "hello,"\r\nthen waved.',
+    people: "Alice, Bob",
+  });
+});
+
 test("public feed rejects private columns, malformed rows and duplicate IDs", () => {
   const row = { event_id: "one", date: "1/1/2000", event: "One" };
   const result = { data: [row], errors: [], meta: { fields: publicFields } };
