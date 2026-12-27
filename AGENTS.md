@@ -415,6 +415,8 @@ silently start paid usage.
   manual review. Production releases still require owner approval.
 - See [Dependency maintenance](docs/submissions.md#dependency-maintenance)
   for the monthly review and how to check for paused updates.
+- Vite 8.4.6 declares Sass `^1.70.0`. Recheck its peer range before adopting
+  Sass 2. The build can pass even when `npm ls sass` flags a conflict.
 
 ## Run and verify the current frontend
 
@@ -430,8 +432,8 @@ npm start
 Install devDependencies for local and Pages builds. Use `npm audit --omit=dev`
 for runtime dependencies and `npm audit` to include build and test tools.
 
-Vite serves React 16 at `http://localhost:3000` and builds the root
-`index.html` into `build/` for Pages. Keep browser settings explicitly
+Vite serves React 19 at `http://localhost:3000` with the automatic JSX runtime
+and builds the root `index.html` into `build/` for Pages. Keep browser settings explicitly
 allowlisted in `vite.config.mjs`. Only the two public staging settings belong
 in local development and only the three public production settings belong in
 the Pages build. Never expose the full process environment.
@@ -447,6 +449,9 @@ checks and Node tests. Keep the three required CI job names stable.
 
 ## Known operational gotchas
 
+- Keep Stickybits cleanup tied to each heading's React ref. It needs the
+  parent element during cleanup. Filtering and inserting a milestone can
+  replace year headings even when the year count stays the same.
 - Pull-request CI intentionally has no workflow-level `concurrency` group. On
   2026-11-11 a GitHub webhook incident left a run in a ghost pre-queue state
   with zero jobs; normal and force cancellation both returned HTTP 409. Because

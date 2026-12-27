@@ -1,5 +1,4 @@
-import React from "react";
-import { act, render } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 
 import useVerifiedSubmission from "./useVerifiedSubmission";
 
@@ -14,15 +13,9 @@ function deferred() {
 }
 
 function renderSubmissionHook(options) {
-  let current;
-
-  function Harness() {
-    current = useVerifiedSubmission(options);
-    return null;
-  }
-
-  render(<Harness />);
-  return { get current() { return current; } };
+  return renderHook(() => useVerifiedSubmission(options), {
+    reactStrictMode: true,
+  }).result;
 }
 
 beforeEach(() => {
@@ -48,6 +41,7 @@ test("consumes a pending verification before awaiting the submission", async () 
   act(() => {
     hook.current.begin({ description: "A milestone" }, controller);
   });
+  expect(hook.current.busy).toBe(true);
 
   let firstCallback;
   let repeatedCallback;
@@ -69,6 +63,7 @@ test("consumes a pending verification before awaiting the submission", async () 
   });
 
   expect(onSuccess).toHaveBeenCalledTimes(1);
+  expect(hook.current.busy).toBe(false);
   expect(controller.reset).toHaveBeenCalledTimes(1);
 });
 

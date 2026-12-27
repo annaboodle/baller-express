@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Papa from "papaparse";
 import { loadPublishedTimeline } from "./publishedTimeline";
 import stickybits from "stickybits";
@@ -48,6 +48,21 @@ function personOptions(rows) {
   return [...new Set(rows.flatMap(row => parsePeople(row.people)))].sort();
 }
 
+// Stickybits needs the parent during cleanup. React 19 ref cleanups run
+// before a filter change or an insertion detaches the individual heading.
+function attachStickyYear(node) {
+  const year = stickybits(node, {
+    useStickyClasses: true,
+    stickyBitStickyOffset: 70,
+  });
+  return () => year.cleanup();
+}
+
+function attachStickyHeader(node) {
+  const header = stickybits(node, { stickyBitStickyOffset: 0 });
+  return () => header.cleanup();
+}
+
 function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
   const stage3EditPreviewEnabled =
     import.meta.env.MODE === "development" &&
@@ -81,20 +96,6 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
   const [addEventDesc, updateAddEventDesc] = useState("");
 
   const addButtonRef = useRef(null);
-
-  useEffect(() => {
-    const header = stickybits(".header", { stickyBitStickyOffset: 0 });
-    return () => header?.cleanup?.();
-  }, []);
-
-  useEffect(() => {
-    if (data.length === 0) return undefined;
-    const years = stickybits(".year-wrap", {
-      useStickyClasses: true,
-      stickyBitStickyOffset: 70,
-    });
-    return () => years?.cleanup?.();
-  }, [data.length]);
 
   useEffect(() => {
     let active = true;
@@ -172,9 +173,9 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
     });
 
     return (
-      <React.Fragment key={eventId || `${date}-${event}-${index}`}>
+      <Fragment key={eventId || `${date}-${event}-${index}`}>
         {showYear && (
-          <div className="year-wrap" id={formattedDate.year}>
+          <div ref={attachStickyYear} className="year-wrap" id={formattedDate.year}>
             <div className="year">{formattedDate.year}</div>
           </div>
         )}
@@ -223,7 +224,7 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
             </button>
           </div>
         </div>
-      </React.Fragment>
+      </Fragment>
     );
   });
 
@@ -297,7 +298,7 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
   return (
     <div className="App">
       <div className={noMatches ? "timeline timeline--empty" : "timeline"}>
-        <div className="header">
+        <div ref={attachStickyHeader} className="header">
           <div className="title-wrapper">
             <span className="logo-emoji" role="img" aria-label="Train emoji">
               🚂

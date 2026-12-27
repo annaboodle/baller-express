@@ -1,5 +1,4 @@
-import React from "react";
-import { act, render, wait } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
 
 import TurnstileWidget, {
   resetTurnstileLoaderForTests,
@@ -60,7 +59,7 @@ test("renders explicit execute mode, exposes a controller, and removes on unmoun
     />,
   );
 
-  await wait(() => expect(props.onReady).toHaveBeenCalled());
+  await waitFor(() => expect(props.onReady).toHaveBeenCalled());
   expect(window.turnstile.render).toHaveBeenCalledTimes(1);
   expect(renderOptions).toEqual(
     expect.objectContaining({
@@ -106,7 +105,7 @@ test("converts widget failures, expiry, and timeout into safe retry messages", a
       {...props}
     />,
   );
-  await wait(() => expect(props.onReady).toHaveBeenCalled());
+  await waitFor(() => expect(props.onReady).toHaveBeenCalled());
 
   act(() => renderOptions["error-callback"]("private-error-code"));
   act(() => renderOptions["expired-callback"]());
@@ -133,7 +132,7 @@ test("removes an unusable loader so a later mount can retry", async () => {
   act(() => {
     failedScript.dispatchEvent(new Event("load"));
   });
-  await wait(() => expect(first.onFailure).toHaveBeenCalled());
+  await waitFor(() => expect(first.onFailure).toHaveBeenCalled());
   expect(failedScript).not.toBeInTheDocument();
   unmount();
 

@@ -1,4 +1,3 @@
-import React from "react";
 import PeoplePicker from "./PeoplePicker";
 import SubmissionModal from "./SubmissionModal";
 import "../styles/filters.scss";
