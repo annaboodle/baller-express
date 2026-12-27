@@ -4,8 +4,8 @@
   "private": true,
   "dependencies": {
     "papaparse": "^5.7.2",
-    "react": "^16.13.1",
-    "react-dom": "^16.13.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "stickybits": "^3.7.7"
   },
   "devDependencies": {
