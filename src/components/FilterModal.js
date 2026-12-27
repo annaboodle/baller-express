@@ -1,164 +1,79 @@
-import React, { useState } from "react";
-
-import CloseIcon from "./icons/CloseIcon.js";
+import React from "react";
+import PeoplePicker from "./PeoplePicker";
+import SubmissionModal from "./SubmissionModal";
+import "../styles/filters.scss";
 
 export default function FilterModal({
-  filterModalOpen,
-  updateFilterModal,
-
-  filterTypes,
-  updateFilterTypes,
-
-  filterPeople,
-  updateFilterPeople,
-
-  isFilterPeopleExclusive,
-  updateIsFilterPeopleExclusive,
+  filterModalOpen, updateFilterModal, filterTypes, updateFilterTypes,
+  filtered, totalCount, visibleCount, names, selected, onChange, matchAll, setMatchAll, returnFocusRef
 }) {
-  const [checkAllPeople, updateCheckAllPeople] = useState(false);
-  const [checkAllTypes, updateCheckAllTypes] = useState(false);
-
-  const typeCheckboxes = filterTypes.map((filter, i) => {
-    return (
-      <div key={filter.uid} className="form-field form-field--checkbox">
-        <label className={`checkbox-container checkbox--${filter.type}`}>
-          {filter.type}
-          <input
-            type="checkbox"
-            onChange={(e) => {
-              let newFilterTypes = [...filterTypes];
-              newFilterTypes[i].checked = !newFilterTypes[i].checked;
-              updateFilterTypes(newFilterTypes);
-            }}
-            checked={filter.checked}
-          />
-          <span className="checkmark" />
-        </label>
-      </div>
-    );
-  });
-
-  const peopleCheckboxes = filterPeople.map((filter, i) => {
-    return (
-      <div key={filter.uid} className="form-field form-field--checkbox">
-        <label className="checkbox-container">
-          {filter.person}
-          <input
-            type="checkbox"
-            onChange={() => {
-              let newFilterPeople = [...filterPeople];
-              newFilterPeople[i].checked = !newFilterPeople[i].checked;
-              updateFilterPeople(newFilterPeople);
-            }}
-            checked={filter.checked}
-          />
-          <span className="checkmark" />
-        </label>
-      </div>
-    );
-  });
-
-  function updateAllPeopleCheckboxes(value) {
-    let oldFilterPeople = [...filterPeople];
-    let newFilterPeople = [];
-    oldFilterPeople.forEach(({ person, uid }) => {
-      let newFilter = {
-        person,
-        checked: value,
-        uid,
-      };
-      newFilterPeople.push(newFilter);
-    });
-    updateFilterPeople(newFilterPeople);
-    updateCheckAllPeople(!checkAllPeople);
-  }
-
-  function updateAllTypeCheckboxes(value) {
-    let oldFilterTypes = [...filterTypes];
-    let newFilterTypes = [];
-    oldFilterTypes.forEach(({ type, uid }) => {
-      let newFilter = {
-        type,
-        checked: value,
-        uid,
-      };
-      newFilterTypes.push(newFilter);
-    });
-    updateFilterTypes(newFilterTypes);
-    updateCheckAllTypes(!checkAllTypes);
-  }
-
+  const allTypes = filterTypes.some(option => option.checked);
   return (
-    <div className={`modal-wrap ${filterModalOpen ? "modal-open" : ""}`}>
-      <div
-        className="modal-bg"
-        onClick={() => {
-          updateFilterModal(false);
-        }}
-      />
-      <div className="modal modal--filter">
-        <div
-          className="modal-close"
-          onClick={() => {
-            updateFilterModal(false);
-          }}
-        >
-          <CloseIcon />
-        </div>
-        <h2 className="filter-title">Filter the timeline</h2>
-        <div className="filter-block--type">
+    <SubmissionModal
+      open={filterModalOpen}
+      onClose={() => updateFilterModal(false)}
+      returnFocusRef={returnFocusRef}
+      titleId="filter-title"
+      className="modal--filter"
+      closeLabel="Close filters"
+    >
+      <div className="filter-heading">
+        <h2 id="filter-title" className="filter-title">Filter the timeline</h2>
+        <span className="filter-count" role="status" aria-atomic="true">
+          {totalCount > 0 && (
+            <>{filtered && `${visibleCount} of `}{totalCount} {totalCount === 1 ? "milestone" : "milestones"}</>
+          )}
+        </span>
+      </div>
+      <div className="sheet-content">
+        <section className="filter-block--type">
           <div className="filter-header">
             <h3>Milestones</h3>
-            <p
-              className="check-all"
-              onClick={() => {
-                updateAllTypeCheckboxes(checkAllTypes);
-              }}
-            >
-              {checkAllTypes ? "Check all" : "Uncheck all"}
-            </p>
+            <button type="button" className="check-all"
+              onClick={() => updateFilterTypes(filterTypes.map(option => ({ ...option, checked: !allTypes })))}>
+              {allTypes ? "Uncheck all" : "Check all"}
+            </button>
           </div>
-          <div className="filter-wrap">
-            <div className="filter filter-type">{typeCheckboxes}</div>
-          </div>
-        </div>
-        <div className="filter-block--people">
-          <div className="filter-header">
-            <div>
-              <h3>People</h3>
-              <p
-                className="check-all"
-                onClick={() => {
-                  updateAllPeopleCheckboxes(checkAllPeople);
-                }}
-              >
-                {checkAllPeople ? "Check all" : "Uncheck all"}
-              </p>
-            </div>
-
-            <div className="exclusive-wrapper">
-              <p className="exclusive-label">
-                Only show milestones that involve ALL people selected below
-              </p>
-              <div>
-                <label className="switch">
-                  <input
-                    type="checkbox"
-                    onChange={() => {
-                      updateIsFilterPeopleExclusive(!isFilterPeopleExclusive);
-                    }}
-                    checked={!isFilterPeopleExclusive}
-                  />
-                  <span className="slider round" />
+          <div className="filter filter-type">
+            {filterTypes.map(({ uid, type, checked }) => (
+              <div key={uid} className="form-field form-field--checkbox">
+                <label className={"checkbox-container checkbox--" + type}>
+                  {type}
+                  <input type="checkbox" checked={checked}
+                    onChange={() => updateFilterTypes(filterTypes.map(option =>
+                      option.uid === uid ? { ...option, checked: !checked } : option
+                    ))} />
+                  <span className="checkmark" />
                 </label>
               </div>
-            </div>
+            ))}
           </div>
-          <div className="filter-wrap">
-            <div className="filter filter-people">{peopleCheckboxes}</div>
+        </section>
+        <section className="filter-block--people">
+          <div className="people-heading">
+            <h3><label htmlFor="filter-people">People</label></h3>
+            {selected.length > 0 &&
+              <button type="button" className="clear" onClick={() => onChange([])}>Clear all</button>}
+            {selected.length > 1 && (
+              <label className="exclusive-wrapper">
+                <span className="exclusive-label">
+                  Only show milestones that involve ALL people selected below
+                </span>
+                <span className="switch">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={matchAll}
+                    onChange={(event) => setMatchAll(event.target.checked)}
+                  />
+                  <span className="slider round" />
+                </span>
+              </label>
+            )}
           </div>
-        </div>
+          <PeoplePicker filter names={names} selected={selected} onChange={onChange} />
+        </section>
       </div>
-    </div>
+    </SubmissionModal>
   );
 }

@@ -47,15 +47,7 @@ function sortTimeline(rows) {
 }
 
 function personOptions(rows) {
-  const names = [];
-  rows.forEach(({ people }) => {
-    parsePeople(people).forEach((person) => {
-      if (!names.includes(person)) names.push(person);
-    });
-  });
-  return names
-    .sort((a, b) => (a > b ? 1 : -1))
-    .map((person) => ({ person, checked: true, uid: uid() }));
+  return [...new Set(rows.flatMap(row => parsePeople(row.people)))].sort();
 }
 
 function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
@@ -72,9 +64,9 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
 
   const [filterTypes, updateFilterTypes] = useState(initialFilterTypes);
   const [filterPeople, updateFilterPeople] = useState([]);
-  const [isFilterPeopleExclusive, updateIsFilterPeopleExclusive] =
-    useState(true);
-
+  const [peopleToShow, setPeople] = useState([]);
+  const [matchAll, setMatchAll] = useState(true);
+  const filterButtonRef = useRef(null);
   const [filterModalOpen, updateFilterModal] = useState(false);
   const [editModalOpen, updateEditModalOpen] = useState(false);
   const [addModalOpen, updateAddModalOpen] = useState(false);
@@ -136,13 +128,12 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
     return () => { active = false; };
   }, []);
 
-  const peopleToShow = filterPeople
-    .filter((filter) => filter.checked)
-    .map((filter) => filter.person);
   const typesToHide = filterTypes
     .filter((filter) => !filter.checked)
     .map((filter) => filter.type);
 
+  const filtered = peopleToShow.length > 0 || typesToHide.length > 0;
+  let visibleCount = 0;
   let currentYear = "";
   const timelineItems = data.map((milestone, index) => {
     const { event, precise, date, type, size, people, event_id: eventId } =
@@ -151,17 +142,12 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
       eventId ||
       (stage3EditPreviewEnabled ? `stage3-layout-preview-${index}` : "");
     const peopleInThisEvent = parsePeople(people);
-    const peopleInFiltersAndThisEvent = peopleInThisEvent.filter((person) =>
-      peopleToShow.includes(person),
-    );
-    const allPeopleInFiltersAreInThisEvent = peopleToShow.every((person) =>
-      peopleInThisEvent.includes(person),
-    );
-    const peopleNotInFilter = peopleInFiltersAndThisEvent.length < 1;
-    const typeNotInFilter = typesToHide.includes(type);
-    const hideThisItem = isFilterPeopleExclusive
-      ? peopleNotInFilter || typeNotInFilter
-      : !allPeopleInFiltersAreInThisEvent || typeNotInFilter;
+    const involved = (name) => peopleInThisEvent.includes(name);
+    const matchesPeople = !peopleToShow.length || (matchAll
+      ? peopleToShow.every(involved)
+      : peopleToShow.some(involved));
+    const hideThisItem = !matchesPeople || typesToHide.includes(type);
+    if (!hideThisItem) visibleCount += 1;
     const formattedDate = formatTimelineDate(date, precise);
     const showYear =
       !hideThisItem && formattedDate.year && formattedDate.year !== currentYear;
@@ -262,20 +248,6 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
     setSelectedEditMilestone(null);
   }
 
-  function ensurePeopleAreAvailable(people) {
-    const names = parsePeople(people);
-    updateFilterPeople((options) => {
-      const existing = new Set(options.map((option) => option.person));
-      return options
-        .concat(
-          names
-            .filter((person) => !existing.has(person))
-            .map((person) => ({ person, checked: true, uid: uid() })),
-        )
-        .sort((a, b) => (a.person > b.person ? 1 : -1));
-    });
-  }
-
   function acceptMilestone(result) {
     const acceptedEvent = result.event;
     updateData((rows) =>
@@ -284,7 +256,7 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
         ...rows.filter((row) => row.event_id !== acceptedEvent.event_id),
       ]),
     );
-    ensurePeopleAreAvailable(acceptedEvent.people);
+    updateFilterPeople(names => [...new Set([...names, ...parsePeople(acceptedEvent.people)])].sort());
     setSubmissionNoticeExiting(false);
     setSubmissionNotice(
       "What a milestone! It’s officially been immortalized on the timeline.",
@@ -322,9 +294,11 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
     }
   }
 
+  const noMatches = data.length > 0 && filtered && visibleCount === 0;
+
   return (
     <div className="App">
-      <div className="timeline">
+      <div className={noMatches ? "timeline timeline--empty" : "timeline"}>
         <div className="header">
           <div className="title-wrapper">
             <span className="logo-emoji" role="img" aria-label="Train emoji">
@@ -335,11 +309,14 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
           <div className="btn-wrap">
             <button
               type="button"
-              className="btn btn--orange"
+              className={filtered ? "btn btn--orange btn--filtered" : "btn btn--orange"}
+              ref={filterButtonRef}
               aria-label="Filter the timeline"
+              aria-describedby={filtered ? "filter-status" : undefined}
               onClick={() => updateFilterModal(true)}
             >
               <FilterIcon />
+              {filtered && <span id="filter-status" hidden>Filters applied</span>}
             </button>
             <a
               href="https://photos.app.goo.gl/dEVzY9gZQb4pjsfM9"
@@ -391,6 +368,14 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
         )}
 
         {data.length === 0 ? <Loader /> : timelineItems}
+        {noMatches && (
+          <div className="empty-results">
+            <p role="status">No milestones match your filters.</p>
+            <button type="button" onClick={() => updateFilterModal(true)}>
+              Adjust filters
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="footer">
@@ -424,7 +409,7 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
           updateAddEventPrecise={updateAddEventPrecise}
           addEventDesc={addEventDesc}
           updateAddEventDesc={updateAddEventDesc}
-          peopleOptions={filterPeople.map((option) => option.person)}
+          peopleOptions={filterPeople}
         />
       </SubmissionModal>
 
@@ -450,14 +435,22 @@ function App({ submissionConfig: suppliedConfig, submissionApi: suppliedApi }) {
       </SubmissionModal>
 
       <FilterModal
+        filtered={filtered}
+        totalCount={data.length}
+        visibleCount={visibleCount}
         filterModalOpen={filterModalOpen}
         updateFilterModal={updateFilterModal}
         filterTypes={filterTypes}
         updateFilterTypes={updateFilterTypes}
-        filterPeople={filterPeople}
-        updateFilterPeople={updateFilterPeople}
-        isFilterPeopleExclusive={isFilterPeopleExclusive}
-        updateIsFilterPeopleExclusive={updateIsFilterPeopleExclusive}
+        names={filterPeople}
+        selected={peopleToShow}
+        onChange={(selection) => {
+          setPeople(selection);
+          if (!selection.length) setMatchAll(true);
+        }}
+        matchAll={matchAll}
+        setMatchAll={setMatchAll}
+        returnFocusRef={filterButtonRef}
       />
     </div>
   );

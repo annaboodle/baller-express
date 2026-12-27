@@ -81,159 +81,161 @@ export default function AddMilestoneForm({
         Add a milestone
       </h2>
 
-      {!submissionConfig.available && (
-        <p className="form-alert" role="alert">
-          {submissionConfig.message}
-        </p>
-      )}
+      <div className="sheet-content">
+        {!submissionConfig.available && (
+          <p className="form-alert" role="alert">
+            {submissionConfig.message}
+          </p>
+        )}
 
-      <fieldset className="form-fieldset">
-        <legend className="form-label">What type of milestone is it?</legend>
-        {MILESTONE_TYPES.map((type) => (
-          <div className="form-field form-field--radio" key={type}>
-            <label className="radio-container">
-              {type}
+        <fieldset className="form-fieldset">
+          <legend className="form-label">What type of milestone is it?</legend>
+          {MILESTONE_TYPES.map((type) => (
+            <div className="form-field form-field--radio" key={type}>
+              <label className="radio-container">
+                {type}
+                <input
+                  name="milestone-type"
+                  type="radio"
+                  value={type}
+                  required
+                  checked={addEventType === type}
+                  onChange={() => updateAddEventType(type)}
+                />
+                <span className="checkmark" />
+              </label>
+            </div>
+          ))}
+        </fieldset>
+
+        <div className="form-flex form-flex-date">
+          <div className="form-field">
+            <label className="form-label" htmlFor="milestone-date">
+              When did it happen?
+            </label>
+            <p className="form-help">
+              Please enter a full date, even if you're not 100% sure.
+            </p>
+            <input
+              id="milestone-date"
+              onChange={(event) => updateAddEventDate(event.target.value)}
+              type="date"
+              min="1971-01-01"
+              required
+              value={addEventDate}
+            />
+          </div>
+
+          <div className="form-field form-field--checkbox form-field--checkbox-date">
+            <label className="checkbox-container">
+              This date isn't exact, but it's close!
               <input
-                name="milestone-type"
-                type="radio"
-                value={type}
-                required
-                checked={addEventType === type}
-                onChange={() => updateAddEventType(type)}
+                type="checkbox"
+                onChange={(event) =>
+                  updateAddEventPrecise(event.target.checked)
+                }
+                checked={addEventPrecise}
               />
               <span className="checkmark" />
             </label>
           </div>
-        ))}
-      </fieldset>
+        </div>
 
-      <div className="form-flex form-flex-date">
         <div className="form-field">
-          <label className="form-label" htmlFor="milestone-date">
-            When did it happen?
+          <label className="form-label" htmlFor="milestone-description">
+            What happened?
           </label>
           <p className="form-help">
-            Please enter a full date, even if you're not 100% sure.
+            This will be the milestone description. Everything you include will be
+            visible on the timeline!
           </p>
-          <input
-            id="milestone-date"
-            onChange={(event) => updateAddEventDate(event.target.value)}
-            type="date"
-            min="1971-01-01"
+          <textarea
+            id="milestone-description"
+            onChange={(event) => updateAddEventDesc(event.target.value)}
+            value={addEventDesc}
             required
-            value={addEventDate}
+            maxLength="500"
           />
         </div>
 
-        <div className="form-field form-field--checkbox form-field--checkbox-date">
-          <label className="checkbox-container">
-            This date isn't exact, but it's close!
+        <PeoplePicker
+          names={peopleOptions}
+          selected={selectedPeople}
+          onChange={setSelectedPeople}
+        />
+
+        <div className="form-flex">
+          <div className="form-field">
+            <label className="form-label" htmlFor="milestone-contributor-name">
+              Your name
+            </label>
             <input
-              type="checkbox"
-              onChange={(event) =>
-                updateAddEventPrecise(event.target.checked)
-              }
-              checked={addEventPrecise}
+              id="milestone-contributor-name"
+              value={contributorName}
+              maxLength="80"
+              onChange={(event) => setContributorName(event.target.value)}
+              type="text"
+              autoComplete="name"
             />
-            <span className="checkmark" />
-          </label>
+          </div>
+          <div className="form-field">
+            <label className="form-label" htmlFor="milestone-contributor-email">
+              Your email
+            </label>
+            <input
+              id="milestone-contributor-email"
+              value={contributorEmail}
+              maxLength="254"
+              onChange={(event) => setContributorEmail(event.target.value)}
+              type="email"
+              autoComplete="email"
+            />
+          </div>
         </div>
-      </div>
 
-      <div className="form-field">
-        <label className="form-label" htmlFor="milestone-description">
-          What happened?
-        </label>
-        <p className="form-help">
-          This will be the milestone description. Everything you include will be
-          visible on the timeline!
+        <p>
+          Once you submit, your milestone will be immediately added to the
+          timeline. Make sure it looks good!!!
         </p>
-        <textarea
-          id="milestone-description"
-          onChange={(event) => updateAddEventDesc(event.target.value)}
-          value={addEventDesc}
-          required
-          maxLength="500"
-        />
-      </div>
 
-      <PeoplePicker
-        names={peopleOptions}
-        selected={selectedPeople}
-        onChange={setSelectedPeople}
-      />
-
-      <div className="form-flex">
-        <div className="form-field">
-          <label className="form-label" htmlFor="milestone-contributor-name">
-            Your name
-          </label>
-          <input
-            id="milestone-contributor-name"
-            value={contributorName}
-            maxLength="80"
-            onChange={(event) => setContributorName(event.target.value)}
-            type="text"
-            autoComplete="name"
+        {submissionConfig.available && (
+          <TurnstileWidget
+            siteKey={submissionConfig.siteKey}
+            action="add_milestone"
+            onReady={(controller) => {
+              controllerRef.current = controller;
+              setVerificationReady(Boolean(controller));
+            }}
+            onToken={(token) =>
+              flow.acceptToken(token, controllerRef.current)
+            }
+            onFailure={(message) =>
+              flow.failChallenge(message, controllerRef.current)
+            }
           />
-        </div>
-        <div className="form-field">
-          <label className="form-label" htmlFor="milestone-contributor-email">
-            Your email
-          </label>
-          <input
-            id="milestone-contributor-email"
-            value={contributorEmail}
-            maxLength="254"
-            onChange={(event) => setContributorEmail(event.target.value)}
-            type="email"
-            autoComplete="email"
-          />
-        </div>
+        )}
+
+        {flow.busy && (
+          <p className="form-status" role="status">
+            Verifying and sending your milestone…
+          </p>
+        )}
+        {flow.error && (
+          <p className="form-alert" role="alert">
+            {flow.error}
+          </p>
+        )}
+
+        <button
+          className="form-submit"
+          type="submit"
+          disabled={
+            flow.busy || !submissionConfig.available || !verificationReady
+          }
+        >
+          {flow.busy ? "Submitting…" : "Submit milestone"}
+        </button>
       </div>
-
-      <p>
-        Once you submit, your milestone will be immediately added to the
-        timeline. Make sure it looks good!!!
-      </p>
-
-      {submissionConfig.available && (
-        <TurnstileWidget
-          siteKey={submissionConfig.siteKey}
-          action="add_milestone"
-          onReady={(controller) => {
-            controllerRef.current = controller;
-            setVerificationReady(Boolean(controller));
-          }}
-          onToken={(token) =>
-            flow.acceptToken(token, controllerRef.current)
-          }
-          onFailure={(message) =>
-            flow.failChallenge(message, controllerRef.current)
-          }
-        />
-      )}
-
-      {flow.busy && (
-        <p className="form-status" role="status">
-          Verifying and sending your milestone…
-        </p>
-      )}
-      {flow.error && (
-        <p className="form-alert" role="alert">
-          {flow.error}
-        </p>
-      )}
-
-      <button
-        className="form-submit"
-        type="submit"
-        disabled={
-          flow.busy || !submissionConfig.available || !verificationReady
-        }
-      >
-        {flow.busy ? "Submitting…" : "Submit milestone"}
-      </button>
     </form>
   );
 }

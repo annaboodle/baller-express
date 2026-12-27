@@ -164,26 +164,76 @@ test("filters loaded milestones by type", async () => {
   expect(tripItem).not.toHaveClass("hide");
 });
 
-test("switches people filters from any selected person to all selected people", async () => {
-  const { container, findByText, getByText } = renderApp();
-  const tripItem = (await findByText("Group trip")).closest(".item");
-  const moveItem = getByText("Bob moved").closest(".item");
-  const introItem = getByText("Alice and Bob met").closest(".item");
+test("the people filter matches all by default and retains the choice until cleared", () => {
+  const { container, getByText, getByLabelText, getByRole } = renderApp();
+  const button = getByLabelText("Filter the timeline");
+  const trip = getByText("Group trip").closest(".item");
+  const move = getByText("Bob moved").closest(".item");
+  const intro = getByText("Alice and Bob met").closest(".item");
+  const select = (name) => {
+    const input = getByRole("combobox");
+    fireEvent.change(input, { target: { value: name } });
+    fireEvent.keyDown(input, { key: "Enter" });
+  };
 
-  fireEvent.click(container.querySelector(".btn--orange"));
-  const peopleBlock = container.querySelector(".filter-block--people");
-  fireEvent.click(within(peopleBlock).getByText("Uncheck all"));
-  fireEvent.click(within(peopleBlock).getByLabelText("Alice"));
-  fireEvent.click(within(peopleBlock).getByLabelText("Bob"));
+  expect(button).not.toHaveClass("btn--filtered");
+  fireEvent.click(button);
+  expect(getByText("Everyone")).toBeInTheDocument();
+  expect(getByText("3 milestones")).toBeInTheDocument();
+  select("Alice");
+  expect(getByText("2 of 3 milestones")).toBeInTheDocument();
+  expect(container.querySelector(".exclusive-wrapper")).toBeNull();
+  select("Bob");
+  expect(getByRole("switch")).toBeChecked();
+  expect(getByText("1 of 3 milestones")).toBeInTheDocument();
+  expect(trip).toHaveClass("hide");
+  expect(move).toHaveClass("hide");
+  expect(intro).not.toHaveClass("hide");
 
-  expect(tripItem).not.toHaveClass("hide");
-  expect(moveItem).not.toHaveClass("hide");
-  expect(introItem).not.toHaveClass("hide");
+  fireEvent.click(getByRole("switch"));
+  expect(getByText("3 of 3 milestones")).toBeInTheDocument();
+  expect(trip).not.toHaveClass("hide");
+  expect(move).not.toHaveClass("hide");
+  fireEvent.click(getByLabelText("Close filters"));
+  expect(button).toHaveClass("btn--filtered");
+  fireEvent.click(button);
+  expect(getByRole("switch")).not.toBeChecked();
+  fireEvent.click(getByText("Clear all"));
+  expect(button).not.toHaveClass("btn--filtered");
+  select("Bob");
+  select("Alice");
+  expect(getByRole("switch")).toBeChecked();
+});
 
-  fireEvent.click(peopleBlock.querySelector(".exclusive-wrapper input"));
-  expect(tripItem).toHaveClass("hide");
-  expect(moveItem).toHaveClass("hide");
-  expect(introItem).not.toHaveClass("hide");
+test("zero matches allow adjusting the same filters, without adding unknown names", () => {
+  const { getByLabelText, getByRole, getByText, queryByText } = renderApp();
+  const button = getByLabelText("Filter the timeline");
+  fireEvent.click(button);
+  const input = getByRole("combobox");
+  fireEvent.change(input, { target: { value: "Unknown" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(getByText("No matches")).toBeInTheDocument();
+  expect(getByText("Everyone")).toBeInTheDocument();
+  fireEvent.keyDown(input, { key: "Escape" });
+  fireEvent.click(getByText("Uncheck all"));
+  expect(getByText("0 of 3 milestones")).toBeInTheDocument();
+  fireEvent.click(getByLabelText("Close filters"));
+  expect(button).toHaveClass("btn--filtered");
+  expect(getByText("No milestones match your filters.")).toBeInTheDocument();
+  fireEvent.click(getByText("Adjust filters"));
+  expect(getByLabelText("trip")).not.toBeChecked();
+  fireEvent.click(getByText("Check all"));
+  expect(queryByText("Adjust filters")).toBeNull();
+  expect(button).not.toHaveClass("btn--filtered");
+});
+
+test("does not show the empty filter message while loading", () => {
+  Papa.parse.mockImplementationOnce(() => {});
+  const { getByLabelText, getByText, queryByText } = renderApp();
+  fireEvent.click(getByLabelText("Filter the timeline"));
+  fireEvent.click(getByText("Uncheck all"));
+  fireEvent.click(getByLabelText("Close filters"));
+  expect(queryByText("No milestones match your filters.")).toBeNull();
 });
 
 test("submission forms are absent until opened and are removed on close", async () => {
