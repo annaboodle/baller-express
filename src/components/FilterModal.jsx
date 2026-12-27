@@ -35,13 +35,13 @@ export default function FilterModal({
             </button>
           </div>
           <div className="filter filter-type">
-            {filterTypes.map(({ uid, type, checked }) => (
-              <div key={uid} className="form-field form-field--checkbox">
+            {filterTypes.map(({ type, checked }) => (
+              <div key={type} className="form-field form-field--checkbox">
                 <label className={"checkbox-container checkbox--" + type}>
                   {type}
                   <input type="checkbox" checked={checked}
                     onChange={() => updateFilterTypes(filterTypes.map(option =>
-                      option.uid === uid ? { ...option, checked: !checked } : option
+                      option.type === type ? { ...option, checked: !checked } : option
                     ))} />
                   <span className="checkmark" />
                 </label>

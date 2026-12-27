@@ -397,6 +397,10 @@ silently start paid usage.
   environment approval.
 - Use **Production Pages** for releases. Preserve the legacy `gh-pages` branch
   as the pre-cutover display snapshot.
+- CI and Pages use checkout and setup-node v7. Pages uses upload-pages-artifact
+  and deploy-pages v5. After workflow upgrades, rehearse with `publish=false`
+  to check the build, upload and approval gate. Only a live release runs
+  deploy-pages.
 - The owner accepts a brief interruption to the public timeline during an
   approved production cutover if it simplifies the switch. See the production
   cutover checklist in `docs/submissions.md`.

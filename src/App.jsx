@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import Papa from "papaparse";
 import { loadPublishedTimeline } from "./publishedTimeline";
-import uid from "uid";
 import stickybits from "stickybits";
 
 import AddCommentIcon from "./components/icons/AddCommentIcon";
@@ -36,7 +35,6 @@ function initialFilterTypes() {
   return ["event", "intro", "move", "trip"].map((type) => ({
     type,
     checked: true,
-    uid: uid(),
   }));
 }
 
