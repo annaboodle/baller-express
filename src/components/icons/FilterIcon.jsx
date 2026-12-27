@@ -1,5 +1,3 @@
-import React from "react";
-
 export default function FilterIcon({ fill = "#393939" }) {
   return (
     <svg

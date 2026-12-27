@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import PeoplePicker from "./PeoplePicker";
 import TurnstileWidget from "./TurnstileWidget";

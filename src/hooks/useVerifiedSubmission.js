@@ -13,12 +13,12 @@ export default function useVerifiedSubmission({
   const retryRef = useRef(null);
   const phaseRef = useRef("idle");
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
       mountedRef.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
 
   function setSafeState(next) {
     if (mountedRef.current) setState(next);

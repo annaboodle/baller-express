@@ -1,11 +1,9 @@
-import React from "react";
-import { fireEvent, render, wait, within } from "@testing-library/react";
+import { fireEvent, render, waitFor, within } from "@testing-library/react";
 import Papa from "papaparse";
 import App from "./App";
 import { SubmissionError } from "./submissions";
 
 vi.mock("papaparse", () => ({ default: { parse: vi.fn() } }));
-vi.mock("stickybits", () => ({ default: vi.fn() }));
 vi.mock("./components/TurnstileWidget", async () => {
   const ReactForMock = await import("react");
   function MockTurnstile({ action, onReady, onToken }) {
@@ -297,10 +295,11 @@ test("adds one person at a time and dismisses the picker before the dialog", asy
   expect(dialog.getByLabelText("Remove Alice")).toBeInTheDocument();
 });
 
-test("sends an exact milestone payload and inserts the returned public event", async () => {
+// November 2022 moves an existing heading. November 2026 creates a new one.
+test.each(["2022-11-17", "2026-11-17"])("submits and inserts a milestone on %s after filtering", async (date) => {
   const acceptedEvent = {
     event_id: "event-new-1",
-    date: "2026-11-17",
+    date,
     precise: "Y",
     event: "Dana joined the picnic",
     people: "Alice, Dana",
@@ -316,12 +315,18 @@ test("sends an exact milestone payload and inserts the returned public event", a
   });
   const { findByText, getByLabelText, getByRole, queryByRole } = renderApp(api);
   await findByText("Group trip");
+  // Filtering can replace year headings before the next timeline insertion.
+  fireEvent.click(getByLabelText("Filter the timeline"));
+  const filters = within(getByRole("dialog"));
+  fireEvent.click(filters.getByText("Uncheck all"));
+  fireEvent.click(filters.getByText("Check all"));
+  fireEvent.click(getByLabelText("Close filters"));
   fireEvent.click(getByLabelText("Add a milestone"));
 
   const dialog = getByRole("dialog");
   fireEvent.click(within(dialog).getByLabelText("event"));
   fireEvent.change(within(dialog).getByLabelText("When did it happen?"), {
-    target: { value: "2026-11-17" },
+    target: { value: date },
   });
   fireEvent.change(within(dialog).getByLabelText("What happened?"), {
     target: { value: "Dana joined the picnic" },
@@ -340,14 +345,14 @@ test("sends an exact milestone payload and inserts the returned public event", a
   });
   fireEvent.click(within(dialog).getByText("Submit milestone"));
 
-  await wait(() => expect(api.submitMilestone).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(api.submitMilestone).toHaveBeenCalledTimes(1));
   expect(api.submitMilestone).toHaveBeenCalledWith({
     requestId: expect.stringMatching(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     ),
     turnstileToken: "test-token-add_milestone",
     type: "event",
-    date: "2026-11-17",
+    date,
     approximate: false,
     description: "Dana joined the picnic",
     people: ["Alice", "Dana"],
@@ -356,6 +361,7 @@ test("sends an exact milestone payload and inserts the returned public event", a
   });
 
   expect(await findByText("Dana joined the picnic")).toBeInTheDocument();
+  expect(await findByText(date.slice(0, 4))).toBeInTheDocument();
   expect(await findByText("November 17")).toBeInTheDocument();
   expect(
     await findByText(
@@ -412,9 +418,9 @@ test("keeps a request ID for an unchanged retry and replaces it after edits", as
   fireEvent.click(within(dialog).getByText("Alice"));
 
   fireEvent.click(within(dialog).getByText("Submit milestone"));
-  await wait(() => expect(api.submitMilestone).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(api.submitMilestone).toHaveBeenCalledTimes(1));
   fireEvent.click(within(dialog).getByText("Submit milestone"));
-  await wait(() => expect(api.submitMilestone).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(api.submitMilestone).toHaveBeenCalledTimes(2));
 
   const firstId = api.submitMilestone.mock.calls[0][0].requestId;
   const secondId = api.submitMilestone.mock.calls[1][0].requestId;
@@ -422,7 +428,7 @@ test("keeps a request ID for an unchanged retry and replaces it after edits", as
 
   fireEvent.change(description, { target: { value: "Changed description" } });
   fireEvent.click(within(dialog).getByText("Submit milestone"));
-  await wait(() => expect(api.submitMilestone).toHaveBeenCalledTimes(3));
+  await waitFor(() => expect(api.submitMilestone).toHaveBeenCalledTimes(3));
   expect(api.submitMilestone.mock.calls[2][0].requestId).not.toBe(firstId);
 });
 
@@ -448,7 +454,7 @@ test("sends an edit proposal privately without changing the timeline", async () 
   });
   fireEvent.click(within(dialog).getByText("Submit edit proposal"));
 
-  await wait(() => expect(api.submitEditProposal).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(api.submitEditProposal).toHaveBeenCalledTimes(1));
   expect(api.submitEditProposal).toHaveBeenCalledWith({
     requestId: expect.any(String),
     turnstileToken: "test-token-edit_proposal",

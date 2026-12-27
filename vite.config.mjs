@@ -18,7 +18,7 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), keys);
   const publicConfig = Object.fromEntries(keys.map(key => [key, env[key]]));
   return {
-    plugins: [react({ jsxRuntime: "classic" })],
+    plugins: [react()],
     envPrefix: [],
     define: {
       "import.meta.env.PUBLIC_CONFIG": JSON.stringify(publicConfig),
